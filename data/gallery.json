@@ -51,13 +51,6 @@
     "featured": true
   },
   {
-    "post": "/post/greenstone_caples",
-    "src": "https://images.ainslie-roensdorf.com/2026/06/1781383885840-xh3y6jxg.webp",
-    "alt": "Caples River",
-    "width": 3000,
-    "height": 2250
-  },
-  {
     "post": "/post/barra",
     "src": "https://images.ainslie-roensdorf.com/2026/06/1781042489248-tasqu1hy.webp",
     "alt": "Castlebay as seen from Ben Tangaval.",
@@ -93,7 +86,7 @@
     "alt": "McKellar saddle",
     "width": 3000,
     "height": 2250,
-    "featured": true
+    "featured": false
   },
   {
     "post": "/post/barra",

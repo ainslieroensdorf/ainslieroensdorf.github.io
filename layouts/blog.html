@@ -4,7 +4,7 @@
         {{ range $paginator.Pages }}
         <article>
             {{ with .Params.list_image | default .Params.image }}
-                <img src="{{ . }}" alt="" loading="lazy">
+                {{ partial "thumbnail.html" (dict "src" . "sizes" "(max-width:640px) 94vw, 328px") }}
             {{ end }}
             <div>
                 <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>

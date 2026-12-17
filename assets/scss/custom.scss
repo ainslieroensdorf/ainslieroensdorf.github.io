@@ -215,3 +215,13 @@ body:has(#atlas) .container.main-container {max-width:1550px}
         img { aspect-ratio: 3/2; }
     }
 }
+
+@media(max-width:930px){
+  .mast {gap:5px;padding-block:16px 10px}
+  .mast nav {gap:0;flex-wrap:wrap;justify-content:space-evenly}
+  .mast nav a,.mast #dark-mode-toggle,.mast .signature {display:grid;place-items:center;min-height:44px;min-width:44px}
+  .main-container main.main {min-width:0}
+  .article-content {overflow-wrap:anywhere}
+}
+
+@media(max-width:640px){body:has(.article-content) .main-container{overflow-x:clip}}

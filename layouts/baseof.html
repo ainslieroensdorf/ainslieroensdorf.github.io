@@ -16,9 +16,6 @@
 </header>
         <div class="container main-container flex extended">
             <main class="main full-width">
-                {{ if and (eq .Section "post") .IsPage (.Scratch.Get "TOCEnabled") }}
-                <details class="contents"><summary>Contents</summary>{{ .TableOfContents }}</details>
-                {{ end }}
                 {{ block "main" . }}{{ end }}
                 <nav class="social-end" aria-label="Social links">
                     {{ range site.Menus.social }}<a href="{{ .URL }}">{{ .Name }} ↗</a>{{ end }}

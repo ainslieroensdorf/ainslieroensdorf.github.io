@@ -1,0 +1,17 @@
+{{- $src := .src -}}
+{{- $set := slice -}}
+{{- if hasPrefix $src "https://images.ainslie-roensdorf.com/" -}}
+  {{- with try (resources.GetRemote $src) -}}
+    {{- with .Value -}}
+      {{- $image := . -}}
+      {{- range slice 400 800 1200 -}}
+        {{- if ge $image.Width . -}}
+          {{- $small := $image.Resize (printf "%dx webp q80" .) -}}
+          {{- if eq . 400 }}{{ $src = $small.RelPermalink }}{{ end -}}
+          {{- $set = $set | append (printf "%s %dw" $small.RelPermalink .) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<img loading="lazy" decoding="async" src="{{ $src }}" {{ with $set }}srcset="{{ delimit . ", " }}" sizes="{{ $.sizes }}"{{ end }} {{ with .width }}width="{{ . }}"{{ end }} {{ with .height }}height="{{ . }}"{{ end }} alt="{{ .alt | default "" }}">
