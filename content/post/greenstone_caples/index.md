@@ -4,6 +4,7 @@ description: A four day adventure with Robyn and Martijn.
 slug: greenstone_caples
 date: 2026-04-16 00:18:00+1100
 location: Otago, South Island, New Zealand
+coordinates: [168.25, -44.93]
 image: https://images.ainslie-roensdorf.com/2026/06/1781217014810-bijyj4ss.webp
 categories:
   - trips

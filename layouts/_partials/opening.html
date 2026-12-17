@@ -1,0 +1,80 @@
+{{/* Choose from gallery photographs. Private previews only run on the local server. */}}
+{{ $covers := slice }}
+{{ range hugo.Data.gallery }}
+  {{ if and .featured (or (not .post) (site.GetPage .post)) }}
+    {{ $covers = $covers | append (dict "src" .src "portrait" (gt .height .width)) }}
+  {{ end }}
+{{ end }}
+{{ if hugo.IsServer }}
+  {{ range hugo.Data.testphotos }}
+    {{ if in (slice "P1636675.jpg" "P1581319-2.jpg" "P1592326.jpg" "P1040563.jpg") .file }}
+      {{ with resources.Get (printf "testphotos/%s" .file) }}
+        {{ $covers = $covers | append (dict "src" (.Resize "1920x webp q88").RelPermalink "portrait" false) }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+<style>
+#opening{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;isolation:isolate;background:#19211f;color:#fffaf0;cursor:pointer;transition:opacity .78s ease-in-out}
+#opening[hidden]{display:none}
+#opening img,#opening:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#opening img{opacity:0;transition:opacity .85s ease-out}
+#opening.ready img{opacity:1}
+#opening:before{content:"";z-index:-1;background:linear-gradient(180deg,#141b1920,#11171450 52%,#10121077)}
+#opening .imprint{font:normal clamp(32px,6.6vw,112px)/1.1 var(--editorial);letter-spacing:-.035em;text-shadow:0 2px 26px #0004;text-align:center;animation:printIn .92s ease-out both}
+#opening .imprint small{display:block;font:500 clamp(10px,1vw,14px)/1.5 var(--base-font-family);text-transform:uppercase;letter-spacing:.42em;padding-left:.42em;margin-top:1.6em}
+#opening button{position:absolute;bottom:max(5vh,24px);padding:12px 0;border:none;background:none;color:inherit;font:14px var(--base-font-family);letter-spacing:.05em;cursor:pointer}
+#opening button:after{content:"";display:block;height:1px;background:currentColor;margin-top:8px;transform-origin:left;animation:revealLine 2.1s ease-out both}
+#opening.leaving{opacity:0;pointer-events:none}
+@keyframes printIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes revealLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#opening{display:none}}
+</style>
+<div id="opening" hidden>
+  <img alt="" fetchpriority="high">
+  <div class="imprint">{{ site.Title }}<small>Photography</small></div>
+  <button type="button">Enter gallery ↓</button>
+</div>
+<script>
+;(()=>{
+ const curtain=document.getElementById('opening')
+ const nav=performance.getEntriesByType('navigation')[0]?.type
+ const internal=document.referrer && new URL(document.referrer).origin===location.origin
+ if(location.hash || nav==='back_forward' || (internal && nav!=='reload') ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches) return
+ const covers={{ $covers }}
+ const suited=covers.filter(c=>c.portrait===(innerHeight>innerWidth))
+ const pool=suited.length>=2?suited:covers
+ if(!pool.length)return
+ let last
+ try{last=localStorage.getItem('lastCover')}catch{}
+ const other=pool.filter(c=>c.src!==last)
+ const choices=other.length?other:pool
+ const chosen=choices[Math.floor(Math.random()*choices.length)]
+ const img=curtain.querySelector('img')
+ const events=new AbortController()
+ const start=performance.now()
+ function finish(event){
+   if(events.signal.aborted)return
+   events.abort()
+   if(event?.type==='keydown'||event?.type==='pagehide'){curtain.remove();return}
+   if(event)curtain.style.transitionDuration='.22s'
+   curtain.classList.add('leaving')
+   setTimeout(()=>curtain.remove(),800)
+ }
+ for(const type of ['keydown','wheel','touchmove','pagehide']){
+   window.addEventListener(type,finish,{signal:events.signal,passive:true})
+ }
+ curtain.onclick=finish
+ img.onerror=()=>curtain.remove()
+ img.onload=()=>{
+   if(events.signal.aborted)return
+   try{localStorage.setItem('lastCover',chosen.src)}catch{}
+   requestAnimationFrame(()=>curtain.classList.add('ready'))
+   setTimeout(()=>finish(),Math.max(1350,2150-(performance.now()-start)))
+ }
+ curtain.hidden=false
+ img.src=chosen.src
+ setTimeout(()=>finish(),3200)
+})()
+</script>

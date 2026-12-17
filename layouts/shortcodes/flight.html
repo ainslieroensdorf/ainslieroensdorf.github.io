@@ -1,0 +1,21 @@
+{{- $flight := . -}}
+{{- $dep := or (.Get "dep_time") (.Get "time") -}}
+<section class="departure-board" aria-label="Flight from {{ .Get "from" }} to {{ .Get "to" }}">
+  {{ if or (.Get "airline") (.Get "flight") (.Get "date") }}
+  <div class="flight-row"><span>{{ .Get "airline" }} {{ .Get "flight" }}</span><span>{{ .Get "date" }}</span></div>
+  {{ end }}
+  <div class="route">
+    {{ range slice "from" "to" }}
+      {{ if eq . "to" }}<div class="crossing"><div>✈︎</div>{{ $flight.Get "duration" }}</div>{{ end }}
+      <div>
+        {{ $code := upper ($flight.Get .) }}
+        <div class="airport" aria-label="{{ $code }}">{{ range $i,$char := split $code "" }}<span aria-hidden="true" style="animation-delay:{{ mul $i 65 }}ms">{{ $char }}</span>{{ end }}</div>
+        {{ with $flight.Get (printf "%s_city" .) }}<div>{{ . }}</div>{{ end }}
+        {{ if eq . "from" }}{{ with $dep }}<small>Departs {{ . }}</small>{{ end }}{{ else }}{{ with $flight.Get "arr_time" }}<small>Arrives {{ . }}</small>{{ end }}{{ end }}
+      </div>
+    {{ end }}
+  </div>
+  {{ if or (.Get "aircraft") (.Get "seat") (.Get "registration") }}
+  <div class="flight-row"><span>{{ .Get "aircraft" }} {{ .Get "registration" }}</span>{{ with .Get "seat" }}<span>Seat {{ . }}</span>{{ end }}</div>
+  {{ end }}
+</section>

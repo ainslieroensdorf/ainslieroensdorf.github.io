@@ -1,0 +1,27 @@
+<script>
+const labels=(id,sourceLayer,minzoom,size,filter)=>({
+ id,type:'symbol',source:'vector','source-layer':sourceLayer,minzoom,filter,
+ layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':size,'text-padding':6,'text-letter-spacing':.05},
+ paint:{'text-color':'#474338','text-halo-color':'#fcf5df','text-halo-width':1.3}
+})
+const vector=(id,type,layer,paint,extra={})=>({id,type,source:'vector','source-layer':layer,paint,...extra})
+const book={version:8,projection:{type:'globe'},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+ sources:{
+ vector:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
+ dem:{type:'raster-dem',encoding:'terrarium',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],maxzoom:12,tileSize:256,attribution:'<a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>'}
+ },layers:[
+ {id:'paper',type:'background',paint:{'background-color':'#f2e8d0'}},
+ vector('parks','fill','park',{'fill-color':'#a7b993','fill-opacity':.32}),
+ vector('cover','fill','landcover',{'fill-color':['match',['get','class'],'wood','#9caf8e','grass','#ced1a8','ice','#fffdf5','sand','#e3c68d','#d1cebb'],'fill-opacity':.68}),
+ {id:'relief',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':'#514939','hillshade-highlight-color':'#fffdf2','hillshade-exaggeration':.55}},
+ vector('sea','fill','water',{'fill-color':'#a6c5ca','fill-outline-color':'#749ba4'}),
+ vector('rivers','line','waterway',{'line-color':'#6896a5','line-width':['interpolate',['linear'],['zoom'],4,.5,14,2]}),
+ vector('paths','line','transportation',{'line-color':'#b28e67','line-opacity':.66,'line-width':['interpolate',['linear'],['zoom'],8,.45,16,2]},{minzoom:8}),
+ vector('regions','line','boundary',{'line-color':'#947868','line-width':.75,'line-dasharray':[3,3]},{minzoom:5,filter:['all',['in','admin_level',3,4,5,6],['!=','maritime',1]]}),
+ vector('countries','line','boundary',{'line-color':'#855b49','line-width':1.1},{filter:['all',['==','admin_level',2],['!=','maritime',1]]}),
+ labels('nation','place',1,13,['==','class','country']),
+ labels('town','place',4,12,['in','class','city','town']),
+ labels('village','place',9,11,['in','class','village','hamlet']),
+ labels('peak','mountain_peak',10,11,['has','name'])
+ ]}
+</script>

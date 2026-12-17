@@ -4,6 +4,7 @@ description: An escape to the remote Scottish Isle of Barra.
 slug: barra
 date: 2025-11-02 00:21:28+0100
 location: Isle of Barra, Scotland
+coordinates: [-7.46, 56.96]
 image: https://images.ainslie-roensdorf.com/2026/06/1781038208205-r2hjz2oi.webp
 categories:
   - trips

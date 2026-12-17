@@ -1,8 +1,8 @@
 ---
 menu:
     main:
-        name: Home
-        weight: 1
+        name: Photos
+        weight: -3
         params:
             icon: home
 ---

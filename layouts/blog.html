@@ -1,0 +1,26 @@
+{{ define "main" }}
+    {{- $paginator := partial "helper/paginator.html" . -}}
+    <section class="journal-index" aria-label="Blog">
+        {{ range $paginator.Pages }}
+        <article>
+            {{ with .Params.list_image | default .Params.image }}
+                <img src="{{ . }}" alt="" loading="lazy">
+            {{ end }}
+            <div>
+                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+                <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+                {{ with .Description }}<p>{{ . }}</p>{{ end }}
+                {{ if .Params.location }}
+                    {{ if .Params.coordinates }}
+                        <a class="place" href="{{ "map/" | relURL }}#{{ .Slug }}">{{ .Params.location }} ↗</a>
+                    {{ else }}
+                        <span class="place">{{ .Params.location }}</span>
+                    {{ end }}
+                {{ end }}
+            </div>
+        </article>
+        {{ end }}
+    </section>
+    {{- partial "pagination.html" . -}}
+    {{- partial "footer/footer" . -}}
+{{ end }}

@@ -1,0 +1,14 @@
+{{ define "main" }}
+<style>
+.bio{display:grid;grid-template-columns:2fr 3fr;gap:clamp(26px,5vw,78px);align-items:center;margin:5vh 0 8vh;color:var(--card-text-color-main);font:20px/1.58 var(--editorial)}
+.bio img{width:100%;height:auto;border-radius:3px}
+.bio h1{font:italic 48px/1.1 var(--editorial);margin:0}
+.bio a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+@media(max-width:700px){.bio{grid-template-columns:1fr;margin:10px 0;font-size:18px}.bio img{max-width:300px}.bio h1{font-size:36px}}
+</style>
+<article class="bio">
+<img src="{{ .Params.portrait | default site.Params.sidebar.avatar }}" alt="{{ site.Title }}">
+<div><h1>About me</h1>{{ .Content }}</div>
+</article>
+{{ partial "footer/footer" . }}
+{{ end }}

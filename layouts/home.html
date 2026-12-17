@@ -1,0 +1,128 @@
+{{ define "body-class" }}photo-home{{ end }}
+{{ define "main" }}
+<style>
+.photo-home .main-container.container{max-width:1800px;width:100%;padding:0 clamp(12px,3vw,56px)}
+.photo-home main.main{gap:0;padding-top:0;min-width:0}
+.wall{columns:3;column-gap:14px}.wall button{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in;margin:0 0 14px;break-inside:avoid}.wall img{display:block;width:100%;height:auto;border-radius:3px;transition:filter .25s}.wall button:hover img{filter:brightness(.83)}
+@media(max-width:760px){.wall{columns:2}}@media(max-width:520px){.wall{column-gap:7px}.wall button{margin-bottom:7px}}
+html:has(#viewer[open]){overflow:hidden}
+#viewer{background:#101111;color:#faf7ee;border:0;width:100%;max-width:none;height:100dvh;max-height:none;padding:0;overflow-y:auto;overscroll-behavior:contain;font:15px/1.45 var(--base-font-family)}
+#viewer .controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3vw}
+#viewer .top{position:sticky;top:0;z-index:3;background:#101111;height:60px}
+#viewer .frame{display:grid;grid-template-rows:minmax(0,1fr) auto 60px;height:calc(100dvh - 60px)}
+#viewer .frame img{width:100%;height:100%;object-fit:contain;padding:0 3vw;box-sizing:border-box}
+#viewer button,#viewer .story{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:10px 0}
+#viewer .caption{font:italic clamp(20px,2vw,30px)/1.25 var(--editorial);text-align:center;margin:15px 4vw 0}
+#viewer .info{display:grid;grid-template-columns:1fr 1.25fr;gap:4vw;max-width:1080px;margin:0 auto;padding:38px 4vw 55px;border-top:1px solid #ffffff30}
+#viewer h3{font:normal 26px/1.25 var(--editorial);margin:0 0 16px}
+#viewer dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 20px}
+#viewer dt{color:#b7b7b2}
+#viewer dd{margin:0}
+#viewer .story{display:inline-block;text-decoration:underline;text-underline-offset:5px}
+#viewer [hidden]{display:none!important}
+#mini{height:245px;background:#23302e;border-radius:4px}
+#viewer .map-note{font-size:13px;color:#bbb;margin:10px 0}
+@media(max-width:690px){#viewer .info{grid-template-columns:1fr;gap:26px}#viewer{font-size:14px}#mini{height:205px}}
+</style>
+<section class="wall" aria-label="Selected photographs">
+{{ if hugo.IsServer }}{{ range hugo.Data.testphotos }}{{ $p := . }}
+{{ with resources.Get (printf "testphotos/%s" .file) }}
+{{ $small := .Resize "800x webp q82" }}{{ $large := .Resize "1920x webp q88" }}
+<button data-full="{{ $large.RelPermalink }}" data-place="{{ $p.place }} (estimated)" data-meta="{{ $p.meta }}" data-point="{{ $p.point | jsonify }}"><img loading="lazy" src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ $p.alt }}"></button>
+{{ end }}{{ end }}{{ end }}
+{{ range hugo.Data.gallery }}{{ $pic := . }}
+{{ $point := .point }}{{ $place := .place }}{{ $story := "" }}
+{{ with .post }}{{ with site.GetPage . }}
+  {{ $story = .RelPermalink }}
+  {{ if not $point }}{{ $point = .Params.coordinates }}{{ end }}
+  {{ if not $place }}{{ $place = .Params.location }}{{ end }}
+{{ end }}{{ end }}
+{{ if or (not .post) $story }}
+<button data-point="{{ $point | jsonify }}" data-meta="{{ .meta | default "" }}" data-story="{{ $story }}" data-place="{{ $place | default "" }}" data-full="{{ .src }}"><img {{ with .width }}width="{{ . }}"{{ end }} {{ with .height }}height="{{ . }}"{{ end }} loading="lazy" src="{{ $pic.thumb | default .src }}" alt="{{ .alt }}"></button>
+{{ end }}{{ end }}
+</section>
+<dialog id="viewer" aria-label="Photograph">
+<div class="controls top"><span></span><button id="dismiss">Close ×</button></div>
+<div class="frame">
+<img alt="">
+<div class="caption" aria-live="polite"></div>
+<div class="controls"><button id="prev">← Previous</button><button id="more">Details ↓</button><button id="next">Next →</button></div>
+</div>
+<div class="info">
+<div><h3>Photograph</h3><dl></dl><a class="story">Read story ↗</a></div>
+<div class="where"><h3></h3><div id="mini"></div><p class="map-note"></p></div>
+</div>
+</dialog>
+{{ partial "atlas-style.html" . }}
+<script>
+const shots=[...document.querySelectorAll('.wall button')],viewer=document.querySelector('#viewer')
+let current=0,mini,marker,library
+const mapBox=viewer.querySelector('#mini')
+function loadMap(){
+ if(library)return library
+ const css=document.createElement('link')
+ css.rel='stylesheet'
+ css.href='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css'
+ document.head.append(css)
+ library=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js'
+  script.onload=resolve
+  script.onerror=reject
+  document.head.append(script)
+ })
+ return library
+}
+new IntersectionObserver(async entries=>{
+ if(!entries[0].isIntersecting)return
+ try{
+  await loadMap()
+  if(!viewer.open||!mapBox.offsetWidth)return
+  const center=JSON.parse(shots[current].dataset.point)
+  if(!mini){
+   mini=new maplibregl.Map({container:mapBox,center,zoom:9,style:book,interactive:false})
+   marker=new maplibregl.Marker({color:'#a4492a'}).setLngLat(center).addTo(mini)
+  }
+  mini.resize()
+  mini.jumpTo({center})
+  marker.setLngLat(center)
+ }catch{mapBox.textContent='Map unavailable'}
+},{root:viewer}).observe(mapBox)
+function displayPhoto(i){
+ current=(i+shots.length)%shots.length
+ const shot=shots[current],photo=viewer.querySelector('.frame img'),d=shot.dataset
+ photo.src=d.full||shot.firstElementChild.src
+ photo.alt=shot.firstElementChild.alt
+ viewer.querySelector('span').textContent=(current+1)+' / '+shots.length
+ viewer.querySelector('.caption').textContent=photo.alt
+ const list=viewer.querySelector('dl')
+ list.replaceChildren()
+ const values=d.meta?d.meta.split(/\s*·\s*/):[]
+ const fields=['Camera','Lens','Focal length','Aperture','Shutter','ISO','Date']
+ values.forEach((v,k)=>{
+  if(!v.trim())return
+  const term=document.createElement('dt'),value=document.createElement('dd')
+  term.textContent=fields[k]||'Details'
+  value.textContent=v.replace(/^ISO /,'')
+  list.append(term,value)
+ })
+ if(!values.length)list.textContent='Camera settings unavailable.'
+ const link=viewer.querySelector('.story')
+ link.hidden=!d.story
+ link.href=d.story||'#'
+ viewer.querySelector('.where').hidden=!Array.isArray(JSON.parse(d.point||'null'))
+ viewer.querySelector('.where h3').textContent=d.place.replace(' (estimated)','')
+ viewer.querySelector('.map-note').textContent=d.place.includes('(estimated)')?'Estimated location':'Photo or story location'
+ if(!viewer.open)viewer.showModal()
+ viewer.scrollTop=0
+}
+viewer.querySelector('#more').onclick=()=>viewer.scrollTo({top:viewer.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+viewer.onclose=()=>{mini?.remove();mini=null}
+shots.forEach((shot,i)=>shot.onclick=()=>displayPhoto(i))
+viewer.querySelector('#dismiss').onclick=()=>viewer.close()
+viewer.querySelector('#prev').onclick=()=>displayPhoto(current-1)
+viewer.querySelector('#next').onclick=()=>displayPhoto(current+1)
+viewer.onkeydown=e=>{if(e.key==='ArrowLeft')displayPhoto(current-1);if(e.key==='ArrowRight')displayPhoto(current+1)}
+</script>
+{{ partial "footer/footer" . }}
+{{ end }}

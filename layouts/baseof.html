@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale }}" dir="{{ default `ltr` .Language.Direction }}">
+    <head>
+        {{- partial "head/head.html" . -}}
+        {{- block "head" . -}}{{ end }}
+    </head>
+    <body class="{{ block `body-class` . }}{{ end }}">
+        {{- partial "head/colorScheme" . -}}
+
+        {{ if .IsHome }}{{ partial "opening.html" . }}{{ end }}
+        <header class="mast">
+<a class="signature" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+<nav aria-label="Main">{{ $page := . }}{{ range where site.Menus.main "URL" "ne" "/archives/" }}
+<a href="{{ .URL }}" aria-label="{{ .Name }}" {{ if or (eq .URL $page.RelPermalink) (and (eq .Name "Blog") (eq $page.Section "post")) }}aria-current="page"{{ end }}>{{ if eq .Name "Map" }}<span aria-label="Map" title="Map">{{ partial "helper/icon" "globe" }}</span>{{ else if eq .Name "Search" }}<span aria-label="Search" title="Search">{{ partial "helper/icon" "search" }}</span>{{ else }}{{ .Name }}{{ end }}</a>
+{{ end }}<button id="dark-mode-toggle" aria-label="Switch light or dark mode">◐</button></nav>
+</header>
+        <div class="container main-container flex extended">
+            <main class="main full-width">
+                {{ if and (eq .Section "post") .IsPage (.Scratch.Get "TOCEnabled") }}
+                <details class="contents"><summary>Contents</summary>{{ .TableOfContents }}</details>
+                {{ end }}
+                {{ block "main" . }}{{ end }}
+                <nav class="social-end" aria-label="Social links">
+                    {{ range site.Menus.social }}<a href="{{ .URL }}">{{ .Name }} ↗</a>{{ end }}
+                </nav>
+            </main>
+        </div>
+        {{ partial "footer/include.html" . }}
+    </body>
+</html>
