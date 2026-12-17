@@ -3,7 +3,7 @@
 <style>
 .photo-home .main-container.container{max-width:1800px;width:100%;padding:0 clamp(12px,3vw,56px)}
 .photo-home main.main{gap:0;padding-top:0;min-width:0}
-.wall{columns:3;column-gap:14px}.wall button{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in;margin:0 0 14px;break-inside:avoid}.wall img{display:block;width:100%;height:auto;border-radius:3px;transition:filter .25s}.wall button:hover img{filter:brightness(.83)}
+.wall.ordered{position:relative;columns:auto;width:100%}.wall.ordered button{position:absolute;top:0;left:0;margin:0}.wall{columns:3;column-gap:14px}.wall button{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in;margin:0 0 14px;break-inside:avoid}.wall img{display:block;width:100%;height:auto;border-radius:3px;transition:filter .25s}.wall button:hover img{filter:brightness(.83)}
 @media(max-width:760px){.wall{columns:2}}@media(max-width:520px){.wall{column-gap:7px}.wall button{margin-bottom:7px}}
 html:has(#viewer[open]){overflow:hidden}
 #viewer{background:#101111;color:#faf7ee;border:0;width:100%;max-width:none;height:100dvh;max-height:none;padding:0;overflow-y:auto;overscroll-behavior:contain;font:15px/1.45 var(--base-font-family)}
@@ -25,11 +25,6 @@ html:has(#viewer[open]){overflow:hidden}
 @media(max-width:690px){#viewer .info{grid-template-columns:1fr;gap:26px}#viewer{font-size:14px}#mini{height:205px}}
 </style>
 <section class="wall" aria-label="Selected photographs">
-{{ if hugo.IsServer }}{{ range hugo.Data.testphotos }}{{ $p := . }}
-{{ with resources.Get (printf "testphotos/%s" .file) }}
-{{ $small := .Resize "800x webp q82" }}{{ $large := .Resize "1920x webp q88" }}
-<button data-full="{{ $large.RelPermalink }}" data-place="{{ $p.place }} (estimated)" data-meta="{{ $p.meta }}" data-point="{{ $p.point | jsonify }}"><img loading="lazy" src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ $p.alt }}"></button>
-{{ end }}{{ end }}{{ end }}
 {{ range hugo.Data.gallery }}{{ $pic := . }}
 {{ $point := .point }}{{ $place := .place }}{{ $story := "" }}
 {{ with .post }}{{ with site.GetPage . }}
@@ -40,6 +35,11 @@ html:has(#viewer[open]){overflow:hidden}
 {{ if or (not .post) $story }}
 <button data-point="{{ $point | jsonify }}" data-meta="{{ .meta | default "" }}" data-story="{{ $story }}" data-place="{{ $place | default "" }}" data-full="{{ .src }}"><img {{ with .width }}width="{{ . }}"{{ end }} {{ with .height }}height="{{ . }}"{{ end }} loading="lazy" src="{{ $pic.thumb | default .src }}" alt="{{ .alt }}"></button>
 {{ end }}{{ end }}
+{{ if hugo.IsServer }}{{ range hugo.Data.testphotos }}{{ $p := . }}
+{{ with resources.Get (printf "testphotos/%s" .file) }}
+{{ $small := .Resize "800x webp q82" }}{{ $large := .Resize "1920x webp q88" }}
+<button data-full="{{ $large.RelPermalink }}" data-place="{{ $p.place }} (estimated)" data-meta="{{ $p.meta }}" data-point="{{ $p.point | jsonify }}"><img loading="lazy" src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ $p.alt }}"></button>
+{{ end }}{{ end }}{{ end }}
 </section>
 <dialog id="viewer" aria-label="Photograph">
 <div class="controls top"><span></span><button id="dismiss">Close ×</button></div>
@@ -56,6 +56,36 @@ html:has(#viewer[open]){overflow:hidden}
 {{ partial "atlas-style.html" . }}
 <script>
 const shots=[...document.querySelectorAll('.wall button')],viewer=document.querySelector('#viewer')
+// Keep the reading order and viewer order identical, including across breakpoints.
+const wall=document.querySelector('.wall')
+function arrangeWall(){
+ const width=wall.clientWidth
+ if(!width)return
+ const count=matchMedia('(max-width:760px)').matches?2:3
+ const gap=matchMedia('(max-width:520px)').matches?7:14
+ const size=(width-gap*(count-1))/count
+ const heights=Array(count).fill(0)
+ wall.classList.add('ordered')
+ for(const shot of shots){
+  const image=shot.firstElementChild
+  const col=heights.indexOf(Math.min(...heights))
+  const ratio=image.naturalHeight/image.naturalWidth || Number(image.getAttribute('height'))/Number(image.getAttribute('width')) || 1
+  shot.style.width=size+'px'
+  shot.style.left=col*(size+gap)+'px'
+  shot.style.top=heights[col]+'px'
+  heights[col]+=size*ratio+gap
+ }
+ wall.style.height=Math.max(...heights)+'px'
+}
+arrangeWall()
+let frameRequest
+function scheduleWall(){
+ cancelAnimationFrame(frameRequest)
+ frameRequest=requestAnimationFrame(arrangeWall)
+}
+window.addEventListener('resize',scheduleWall)
+wall.addEventListener('load',scheduleWall,true)
+if(window.ResizeObserver)new ResizeObserver(scheduleWall).observe(wall)
 let current=0,mini,marker,library
 const mapBox=viewer.querySelector('#mini')
 function loadMap(){
