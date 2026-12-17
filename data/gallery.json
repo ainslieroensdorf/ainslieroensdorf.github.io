@@ -13,7 +13,11 @@
     "alt": "Greenstone valley",
     "width": 3000,
     "height": 2250,
-    "featured": true
+    "featured": true,
+    "point": [
+      168.17974,
+      -44.93536
+    ]
   },
   {
     "post": "/post/barra",
