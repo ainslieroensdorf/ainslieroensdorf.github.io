@@ -1,0 +1,88 @@
+{{ $trip := partialCached (printf "routes/%s.html" .Page.Slug) . .Page.Slug }}
+{{ $colors := slice "#a7472d" "#155d60" "#79518a" "#355a91" }}
+{{ if .Get 0 }}
+  {{ $i := sub (int (.Get 0)) 1 }}
+  {{ with index $trip.days $i }}
+  <div class="trek-leg"><span style="background:{{ index $colors $i }}"></span>{{ .start }} → {{ .title }} · {{ printf "%.1f" .km }} km</div>
+  {{ end }}
+{{ else }}
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<style>
+.trek{margin:2em 0;line-height:1.4;font:15px/1.4 var(--base-font-family)}
+.trek header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.trek header strong{font:normal clamp(24px,4vw,32px) var(--editorial)}
+.trek-frame{position:relative;height:clamp(300px,52vw,465px);background:#f2e8d0;border-radius:5px;overflow:hidden}
+.trek-frame>svg,#trek-map{position:absolute;width:100%;height:100%;inset:0}
+.trek-frame>svg{background:#f2e8d0}
+.trek-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.trek button[data-day]{font:inherit;color:inherit;background:none;cursor:pointer;border:1px solid var(--card-separator-color);border-radius:4px;text-align:left;padding:10px}
+.trek button[data-day]:hover,.trek button[aria-pressed=true]{border-color:currentColor;background:rgba(130,130,115,.10)}
+.trek button[data-day] small{display:block;margin-top:4px;font-size:13px}
+.trek-choices button span,.trek-leg span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.trek-leg{font:15px/1.55 var(--base-font-family);color:var(--card-text-color-secondary);margin-bottom:1em}
+.trek .trek-stop{border:2px solid white;color:white;font:bold 13px/24px var(--base-font-family);width:28px;text-align:center;border-radius:50%;box-shadow:0 1px 4px #0005}
+@media(max-width:680px){.trek-choices{grid-template-columns:1fr 1fr}}
+</style>
+<section class="trek" aria-label="Greenstone and Caples route">
+<header><strong>{{ printf "%.1f" $trip.total }} km over four days</strong><button type="button" data-day="0" aria-pressed="true">Full route</button></header>
+<div class="trek-frame">
+<div id="trek-map" aria-label="Map of the walk"></div>
+<svg viewBox="0 0 800 460" role="img" aria-label="Recorded route from the Greenstone car park via Mid Caples, McKellar and Greenstone huts and back">
+{{ range $i,$day := $trip.days }}
+<polyline points="{{ .svg }}" fill="none" stroke="{{ index $colors $i }}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+{{ end }}
+</svg>
+</div>
+<div class="trek-choices">
+{{ range $i,$day := $trip.days }}
+<button type="button" data-day="{{ .day }}" aria-pressed="false"><span style="background:{{ index $colors $i }}"></span>Day {{ .day }} · {{ printf "%.1f" .km }} km<small>{{ .title }}</small></button>
+{{ end }}
+</div>
+</section>
+{{ partial "atlas-style.html" . }}
+<script>
+(()=>{
+ const root=document.querySelector('.trek')
+ const lines=[{{ range $i,$day := $trip.days }}{points:{{ .line }},color:{{ index $colors $i }},name:{{ .title }}},{{ end }}]
+ const buttons=root.querySelectorAll('[data-day]')
+ const outline=root.querySelector('.trek-frame>svg')
+ let map,selected=0,loaded=false
+ function focusDay(n){
+  selected=n
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.day===n)))
+  outline.querySelectorAll('polyline').forEach((p,i)=>p.style.opacity=(!n||i===n-1)?1:0.16)
+  if(!loaded)return
+  const bounds=new maplibregl.LngLatBounds()
+  lines.forEach((line,i)=>{
+   const active=!n||i===n-1
+   map.setPaintProperty('leg'+i,'line-opacity',active?1:0.18)
+   if(active)line.points.forEach(p=>bounds.extend(p))
+  })
+  map.fitBounds(bounds,{padding:42,duration:0,maxZoom:14})
+ }
+ buttons.forEach(b=>b.onclick=()=>focusDay(+b.dataset.day))
+ const lib=document.createElement('script')
+ lib.src='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js'
+ lib.onload=()=>{
+  if(!maplibregl.supported || maplibregl.supported()){
+   try{
+    map=new maplibregl.Map({container:'trek-map',style:{...book,projection:{type:'mercator'}},center:[168.24,-44.91],zoom:10,cooperativeGestures:true})
+   }catch{return}
+   map.addControl(new maplibregl.NavigationControl({showCompass:false}))
+   map.once('load',()=>{
+    lines.forEach(({points,color,name},i)=>{
+     const id='leg'+i
+     map.addSource(id,{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:points}}})
+     map.addLayer({id,type:'line',source:id,layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':color,'line-width':4}})
+     const el=document.createElement('div')
+     el.className='trek-stop';el.textContent=i===3?'↻':String(i+1);el.title=name;el.style.background=color
+     new maplibregl.Marker({element:el}).setLngLat(points[points.length-1]).addTo(map)
+    })
+    loaded=true;focusDay(selected);outline.style.display='none'
+   })
+  }
+ }
+ document.head.append(lib)
+})()
+</script>
+{{ end }}

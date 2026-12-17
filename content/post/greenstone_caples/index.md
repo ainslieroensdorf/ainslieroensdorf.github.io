@@ -14,7 +14,12 @@ tags:
 weight: 1
 ---
 ![Me, Martijn, and Robyn before setting out.](https://images.ainslie-roensdorf.com/2026/06/1781383486524-po3cfnhh.webp)![The 3 Musketeers crossing the Caples River.](https://images.ainslie-roensdorf.com/2026/06/1781383818702-birn4u8q.webp)
+
+{{< trek >}}
+
 ## Day 1 (Robyn's PoV)
+
+{{< trek 1 >}}
 
 It started raining as we drove through Glenorchy, but this would not deter our spirits. We had travelled a long way for this tramp after all! We met some very inspiring TA[^1] walkers at the carpark shelter - one of them (I didn’t get his name) had thought 10 years ago he would never walk again following a car accident. We should never take our legs for granted!
 
@@ -29,6 +34,8 @@ The rain came in as we arrived at the hut, where fellow hut-stayers had already 
 ![Mid Caples Hut...](https://images.ainslie-roensdorf.com/2026/06/1781384264364-avse2ha1.webp)![...and the view](https://images.ainslie-roensdorf.com/2026/06/1781384280006-pw2czm9r.webp)
 
 ## Day 2 (Martijn's PoV)
+
+{{< trek 2 >}}
 
 It had rained all night, which created a cozy atmosphere inside the hut. We had a hearty breakfast in the form of oats with nuts, after which we set off for the second part of our tramp. Fortunately the rain that had been pattering on the roof the entire night had ceased, for now.
 
@@ -47,6 +54,8 @@ At about three quarters of the distance, I was confronted with the fact that my 
 Luckily we made it to the hut just fine. To prevent myself from falling asleep, I took it upon myself to prepare this evening's meal, which consisted of fusilli pasta, mixed with spaghetti broken into smaller bits (I'm sorry, Italians).
 
 ## Day 3 (Ainslie's PoV)
+
+{{< trek 3 >}}
 
 We were again awoken by the natural light entering through the windows around 7am, meaning we'd slept for almost 11 hours! For this morning's oatmeal, Martijn took the indulgent step of adding a few squares of Whittaker's Dark Ghana chocolate. Before setting off, we bid farewell to our Canadian friend Achilles, who was setting off for the Great Divide.
 
@@ -69,6 +78,8 @@ I was designated chef, and Robyn helped me prepare a feast of couscous, chickpea
 ![](https://images.ainslie-roensdorf.com/2026/06/1781386492497-jd1ys379.webp)![Jeroen](https://images.ainslie-roensdorf.com/2026/06/1781386687850-i0dvsoa9.webp)![](https://images.ainslie-roensdorf.com/2026/06/1781386506879-bynxmhz6.webp)
 
 ## Day 4 (Robyn's PoV)
+
+{{< trek 4 >}}
 
 As the dawn clouds lifted in the valley, we could see that the snow level had dropped a few hundred meters overnight and now covered the higher trees. It felt like we went into the trip in the tail end of summer, and came out in winter! Everyone commented on the change as they stumbled out of the bunk rooms.
 
