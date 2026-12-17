@@ -7,4 +7,5 @@ menu:
     weight: -1
 portrait: ''
 ---
-I’m Ainslie. On this website you can find a collection of my blog posts, photos, and videos.
+I’m Ainslie, a photographer, hiker, and occasional writer with a particular fondness for mountains and remote islands.
+This is where I share the photographs, films, and stories from my journeys.
