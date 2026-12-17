@@ -3,3 +3,6 @@ resources
 .hugo_build.lock
 .DS_Store
 assets/jsconfig.json
+
+# Keep local EzImage R2 credentials out of Git
+/.obsidian/plugins/ezimage/data.json
