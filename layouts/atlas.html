@@ -1,7 +1,7 @@
 {{ define "main" }}
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
 <style>
-#atlas{height:clamp(390px,73svh,960px);border-radius:var(--card-border-radius);background:#303d3d}
+#atlas{height:clamp(390px,73svh,960px);border-radius:var(--card-border-radius);background:transparent}
 .places{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.places button{font:inherit;color:var(--card-text-color-main);background:var(--card-background);box-shadow:var(--shadow-l1);border:0;border-radius:10px;padding:14px;cursor:pointer}.places a{color:var(--accent-color);padding:10px}.maplibregl-popup a{color:#174968;font-size:15px}.maplibregl-popup img{width:100%}
 
 
@@ -26,6 +26,16 @@
 .open-photo::after{content:attr(data-action);position:absolute;bottom:0;left:0;padding:5px 8px;color:white;background:#101111cc;font:13px/1.4 var(--base-font-family)}
 .maplibregl-popup-content small{display:block;margin:5px 0;font-size:13px}
 .photo-pin img{pointer-events:none}
+[data-scheme=dark] #atlas .maplibregl-popup-content,[data-scheme=dark] #atlas .maplibregl-popup-content button{background:#202926;color:#ebe4d8}
+[data-scheme=dark] #atlas .print-title,[data-scheme=dark] #atlas .open-photo{color:#faf1df}
+[data-scheme=dark] #atlas .maplibregl-popup-tip{display:none}
+[data-scheme=dark] .photo-pin{border-color:#decfb5;box-shadow:0 0 0 2px #976648,0 3px 9px #0008}
+[data-scheme=dark] #atlas .maplibregl-ctrl-group{filter:invert(.88)}
+
+.places{gap:9px}
+.places button{padding:11px 16px;min-height:44px;box-shadow:none;border:1px solid var(--card-separator-color);border-radius:6px}
+.places button:hover,.places button:focus-visible{border-color:var(--accent-color)}
+.places button[aria-pressed=true]{background:var(--accent-color);color:var(--accent-color-text)}
 </style>
 <div id="layers" role="group" aria-label="Show on map">
 <button data-mode="both" aria-pressed="true">Both</button>
@@ -36,12 +46,12 @@
 <div id="atlas" aria-label="Travel map"></div>
 <div class="places"><button id="world">World</button>
 {{ range where site.RegularPages "Section" "post" }}{{ if isset .Params "coordinates" }}
-<div><button class="place" data-slug="{{ .Slug }}" data-coordinates="{{ .Params.coordinates | jsonify }}" data-title="{{ .Title }}" data-image="{{ .Params.image }}" data-url="{{ .RelPermalink }}">{{ .Params.location }}{{ $story := . }}
+<div><button class="place" data-country="{{ .Params.country | default "" }}" data-slug="{{ .Slug }}" data-coordinates="{{ .Params.coordinates | jsonify }}" data-title="{{ .Title }}" data-image="{{ .Params.image }}" data-url="{{ .RelPermalink }}">{{ .Params.location }}{{ $story := . }}
 {{ range hugo.Data.gallery }}{{ if and .post (not .point) (eq (site.GetPage .post) $story) }}<img hidden data-link="{{ site.Home.RelPermalink }}#photo-{{ md5 .src }}" data-src="{{ .src }}" alt="{{ .alt }}">{{ end }}{{ end }}</button><a href="{{ .RelPermalink }}">Story ↗</a></div>
 {{ end }}{{ end }}
 {{ range hugo.Data.gallery }}
 {{ if and .point (or (not .post) (site.GetPage .post)) }}
-<button class="place" data-coordinates="{{ .point | jsonify }}">{{ .place | default .alt }}
+<button class="place" data-country="{{ .country | default "" }}" data-coordinates="{{ .point | jsonify }}">{{ .place | default .alt }}
 <img hidden data-link="{{ site.Home.RelPermalink }}#photo-{{ md5 .src }}" data-src="{{ .thumb | default .src }}" alt="{{ .alt }}"></button>
 {{ end }}{{ end }}
 {{ if hugo.IsServer }}
@@ -53,17 +63,65 @@
 <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 {{ partial "atlas-style.html" . }}
 <script>
-const globe=new maplibregl.Map({container:'atlas',center:[2,49],zoom:2.25,maxZoom:17,style:book})
+const globe=new maplibregl.Map({container:'atlas',center:[2,49],zoom:2.25,maxZoom:17,style:atlasStyle()})
+followTheme(globe)
 globe.addControl(new maplibregl.NavigationControl())
 globe.addControl(new maplibregl.FullscreenControl())
 globe.addControl(new maplibregl.ScaleControl())
 let active,mode='both'
 const entries=[]
+const countries=new Map()
+const regions={{ hugo.Data.atlas_regions | jsonify | safeJS }}
+const regionLookup=new Map(Object.keys(regions.bounds).map(name=>[name.toLowerCase(),name]))
+for(const [alias,name] of Object.entries(regions.aliases)){
+ if(Object.hasOwn(regions.bounds,name))regionLookup.set(alias.toLowerCase(),name)
+}
+function countryName(button){
+ const parts=button.textContent.trim().replace(/ · est[.]$/,'').split(',').map(p=>p.trim().toLowerCase())
+ const names=parts.map(p=>regionLookup.get(p)).filter(Boolean)
+ const separate=names.find(n=>['England','Wales','Northern Ireland','Scotland','Hong Kong'].includes(n))
+ return separate||regionLookup.get(button.dataset.country?.trim().toLowerCase())||names.at(-1)
+}
+function highlight(button){
+ for(const b of document.querySelectorAll('.places button'))b.setAttribute('aria-pressed',String(button===b))
+}
+function groupPlaces(){
+ const host=document.querySelector('.places')
+ for(const btn of host.querySelectorAll('.place')){
+  const name=countryName(btn)
+  const row=btn.dataset.url?btn.parentElement:btn
+  row.remove()
+  if(!name)continue
+  if(!countries.has(name))countries.set(name,{points:[]})
+  countries.get(name).points.push({row,point:JSON.parse(btn.dataset.coordinates)})
+ }
+ for(const name of [...countries.keys()].sort()){
+  const group=countries.get(name)
+  const button=group.button=document.createElement('button')
+  button.textContent=name
+  group.visible=()=>group.points.filter(p=>!p.row.hidden).map(p=>p.point)
+  button.onclick=()=>{
+   const pts=group.visible()
+   if(!pts.length)return
+   active?.remove()
+   highlight(button)
+   document.getElementById('atlas').scrollIntoView({block:'nearest'})
+   const [west,south,east,north]=regions.bounds[name]
+   const padding=Math.min(60,Math.round(globe.getContainer().clientWidth*.1))
+   globe.stop()
+   globe.fitBounds([[west,south],[east,north]],{padding,bearing:0,pitch:0,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1100})
+  }
+  host.append(button)
+ }
+ globe.on('movestart',e=>{if(e.originalEvent)highlight(null)})
+}
 function filterMap(value){
  mode=value
  active?.remove()
  let count=0
  for(const entry of entries) if(entry()) count++
+ for(const group of countries.values())group.button.hidden=!group.visible().length
+ highlight(null)
  for(const button of document.querySelectorAll('#layers button')){
   button.setAttribute('aria-pressed',String(button.dataset.mode===mode))
  }
@@ -72,7 +130,7 @@ function filterMap(value){
 for(const button of document.querySelectorAll('#layers button')){
  button.onclick=()=>filterMap(button.dataset.mode)
 }
-document.querySelector('#world').onclick=()=>{active?.remove();globe.flyTo({center:[2,49],zoom:1.15})}
+document.querySelector('#world').onclick=e=>{highlight(e.currentTarget);active?.remove();globe.flyTo({center:[2,49],zoom:1.15})}
 for(const btn of document.querySelectorAll('.place')){
  const d=btn.dataset,point=JSON.parse(d.coordinates),card=document.createElement('div')
  const photos=[...btn.querySelectorAll('img')],img=new Image()
@@ -139,6 +197,7 @@ for(const btn of document.querySelectorAll('.place')){
  btn.onclick=()=>{document.getElementById("atlas").scrollIntoView({block:"nearest"});globe.flyTo({center:point,zoom:10,offset:[0,65],duration:1300});show()}
  if(d.slug && location.hash==='#'+d.slug)globe.once('load',()=>{if(!btn.parentElement.hidden)btn.click()})
 }
+groupPlaces()
 filterMap(mode)
 </script>
 {{ partial "footer/footer" . }}

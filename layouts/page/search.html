@@ -1,0 +1,75 @@
+{{ define "main" }}
+<style>
+.find{width:min(100%,820px);margin:auto;color:var(--card-text-color-main)}
+.find input{box-sizing:border-box;width:100%;font:inherit;font-size:18px;color:inherit;border:none;border-bottom:1px solid currentColor;background:transparent;padding:16px 4px}
+.find output{display:block;padding:18px 0;font-size:15px}
+.find a{display:flex;align-items:center;padding:16px 0;gap:4%;color:inherit;border-top:1px solid var(--card-separator-color)}
+.find img{width:28%;max-width:170px;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+.find h1,.find h2{font:400 clamp(22px,3vw,32px)/1.18 var(--editorial);margin:6px 0;overflow-wrap:anywhere}
+.find h1{font-size:38px}
+.find a:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.find small,.find p{color:var(--card-text-color-secondary);font-size:14px;line-height:1.5;margin:0}
+</style>
+<section class="find">
+<h1>Search</h1>
+<input type="search" aria-label="Search stories, photos, places and tags" placeholder="Stories, photos, places and tags" name="keyword" autofocus>
+<output aria-live="polite"></output><div id="matches"></div>
+</section>
+<script>
+(()=>{
+ const field=document.querySelector('.find input'),status=document.querySelector('.find output'),results=document.querySelector('#matches')
+ const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+ let index
+ function render(){
+  const q=field.value.trim()
+  results.replaceChildren()
+  if(!q){status.textContent='';return}
+  const words=norm(q).split(/\s+/).map(w=>w.replace(/^#/,'')).filter(Boolean)
+  const rows=index.filter(r=>words.length&&words.every(w=>r.text.includes(w))).sort((a,b)=>Number(b.heading.includes(norm(q)))-Number(a.heading.includes(norm(q))))
+  status.textContent=rows.length?rows.length+(rows.length===1?' result':' results'):'No matches. Try a different place or tag.'
+  for(const row of rows){
+   const link=document.createElement('a'),body=document.createElement('div')
+   link.href=row.permalink
+   if(row.image){
+    const img=new Image()
+    img.alt=''
+    img.loading='lazy'
+    img.src=row.image
+    link.append(img)
+   }
+   const add=(tag,text)=>{
+    if(!text)return
+    const el=document.createElement(tag)
+    el.textContent=text
+    body.append(el)
+   }
+   add('small',[row.type,row.location].filter(Boolean).join(' · '))
+   add('h2',row.title)
+   add('p',row.tags?.map(t=>'#'+t).join('  '))
+   if(row.content){
+    const at=norm(row.content).indexOf(words[0]),start=Math.max(0,at-40)
+    add('p',(start?'…':'')+row.content.slice(start,start+155)+(row.content.length>start+155?'…':''))
+   }
+   link.append(body)
+   results.append(link)
+  }
+ }
+ field.value=new URLSearchParams(location.search).get('keyword')||''
+ field.oninput=()=>{
+  const url=new URL(location.href)
+  if(field.value)url.searchParams.set('keyword',field.value)
+  else url.searchParams.delete('keyword')
+  history.replaceState(null,'',url)
+  if(index)render()
+ }
+ fetch({{ (.OutputFormats.Get "json").RelPermalink }}).then(r=>r.json()).then(rows=>{
+  index=rows.map(r=>{
+   const heading=norm([r.title,r.location,r.country,...(r.tags||[]),...(r.groups||[]),r.series].join(' '))
+   return {...r,heading,text:heading+' '+norm(r.content||'')}
+  })
+  render()
+ }).catch(()=>status.textContent='Search could not load. Please reload the page.')
+})()
+</script>
+{{ partial "footer/footer" . }}
+{{ end }}

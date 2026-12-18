@@ -24,4 +24,29 @@ const book={version:8,projection:{type:'globe'},glyphs:'https://tiles.openfreema
  labels('village','place',9,11,['in','class','village','hamlet']),
  labels('peak','mountain_peak',10,11,['has','name'])
  ]}
+function atlasStyle(){
+ if(document.documentElement.dataset.scheme!=='dark')return book
+ const palette={
+  paper:{'background-color':'#303936'},
+  parks:{'fill-color':'#355541'},
+  cover:{'fill-color':['match',['get','class'],'wood','#263f34','grass','#3a4c39','ice','#6d8084','sand','#534938','#41483e']},
+  relief:{'hillshade-shadow-color':'#0a1012','hillshade-highlight-color':'#a3aa98','hillshade-exaggeration':.42},
+  sea:{'fill-color':'#122733','fill-outline-color':'#436675'},
+  rivers:{'line-color':'#54818c'},paths:{'line-color':'#cb9e6c'},regions:{'line-color':'#938678'},countries:{'line-color':'#c7a17e'}
+ }
+ return {...book,layers:book.layers.map(l=>({...l,paint:{...l.paint,...(l.type==='symbol'?{'text-color':'#f1e8d8','text-halo-color':'#162126'}:palette[l.id])}}))}
+}
+function followTheme(map){
+ function repaint(){
+  for(const layer of atlasStyle().layers){
+   for(const [key,value] of Object.entries(layer.paint))map.setPaintProperty(layer.id,key,value)
+  }
+ }
+ const observer=new MutationObserver(()=>{
+  if(map.loaded())repaint()
+  else map.once('idle',repaint)
+ })
+ observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-scheme']})
+ map.once('remove',()=>observer.disconnect())
+}
 </script>

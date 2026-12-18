@@ -11,9 +11,23 @@
         <header class="mast">
 <a class="signature" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
 <nav aria-label="Main">{{ $page := . }}{{ range where site.Menus.main "URL" "ne" "/archives/" }}
-<a href="{{ .URL }}" aria-label="{{ .Name }}" {{ if or (eq .URL $page.RelPermalink) (and (eq .Name "Blog") (eq $page.Section "post")) }}aria-current="page"{{ end }}>{{ if eq .Name "Map" }}<span aria-label="Map" title="Map">{{ partial "helper/icon" "globe" }}</span>{{ else if eq .Name "Search" }}<span aria-label="Search" title="Search">{{ partial "helper/icon" "search" }}</span>{{ else }}{{ .Name }}{{ end }}</a>
-{{ end }}<button id="dark-mode-toggle" aria-label="Switch light or dark mode">◐</button></nav>
+{{ if eq .Name "Photos" }}
+<details class="photo-menu"><summary {{ if or $page.IsHome (eq $page.Layout "collections") }}aria-current="true"{{ end }}>Photos</summary>
+<div><a href="{{ site.Home.RelPermalink }}">All photos</a>
+<a href="{{ "collections/" | relURL }}">Collections &amp; series</a>
+{{ if $page.IsHome }}<button id="photo-options">Tags &amp; sorting</button>{{ end }}</div></details>
+{{ else }}<a href="{{ .URL }}" aria-label="{{ .Name }}" {{ if or (eq .URL $page.RelPermalink) (and (eq .Name "Blog") (eq $page.Section "post")) }}aria-current="page"{{ end }}>{{ if eq .Name "Map" }}<span aria-label="Map" title="Map">{{ partial "helper/icon" "globe" }}</span>{{ else if eq .Name "Search" }}<span aria-label="Search" title="Search">{{ partial "helper/icon" "search" }}</span>{{ else }}{{ .Name }}{{ end }}</a>
+{{ end }}{{ end }}<button id="dark-mode-toggle" aria-label="Switch light or dark mode">◐</button></nav>
 </header>
+<script>
+(()=>{
+ const menu=document.querySelector('.photo-menu')
+ if(!menu)return
+ document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false})
+ menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}}
+ menu.onfocusout=e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false}
+})()
+</script>
         <div class="container main-container flex extended">
             <main class="main full-width">
                 {{ block "main" . }}{{ end }}

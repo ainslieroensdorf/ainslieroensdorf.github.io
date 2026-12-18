@@ -1,0 +1,53 @@
+{{ define "body-class" }}albums-page{{ end }}
+{{ define "main" }}
+{{ $groups := dict }}
+{{ range hugo.Data.gallery }}
+  {{ if or (not .post) (site.GetPage .post) }}
+    {{ $photo := . }}
+    {{ range .collections }}
+      {{ $key := printf "collections:%s" . }}
+      {{ $groups = merge $groups (dict $key ((index $groups $key | default slice) | append $photo)) }}
+    {{ end }}
+    {{ with .series }}
+      {{ $key := printf "series:%s" . }}
+      {{ $groups = merge $groups (dict $key ((index $groups $key | default slice) | append $photo)) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $keys := slice }}
+{{ range hugo.Data.album_order }}{{ $keys = $keys | append . }}{{ end }}
+{{ range $key,$items := $groups }}{{ $keys = $keys | append $key }}{{ end }}
+{{ $keys = uniq $keys }}
+<div class="album-index">
+{{ range slice "collections" "series" }}
+  {{ $kind := . }}
+  {{ $prefix := printf "%s:" . }}
+  <section id="{{ . }}">
+    <h1>{{ title . }}</h1>
+    <div class="album-grid">
+    {{ range $key := $keys }}
+      {{ $items := index $groups $key }}
+      {{ if and $items (hasPrefix $key $prefix) }}
+        {{ $name := strings.TrimPrefix $prefix $key }}
+        {{ $cover := index $items 0 }}
+        {{ $first := 99999999 }}
+        {{ range $items }}
+          {{ if and (eq $kind "series") .position (lt .position $first) }}
+            {{ $first = .position }}{{ $cover = . }}
+          {{ end }}
+          {{ if in (.covers | default slice) $key }}{{ $cover = . }}{{ break }}{{ end }}
+        {{ end }}
+        <a href="{{ site.Home.RelPermalink }}?group={{ $key | urlquery }}" class="album-card">
+          <div>{{ partial "thumbnail.html" (dict "src" ($cover.thumb | default $cover.src) "sizes" "(max-width:650px) 94vw, 46vw") }}</div>
+          <h2>{{ $name }}</h2>
+          <small>{{ len $items }} {{ if eq (len $items) 1 }}photograph{{ else }}photographs{{ end }}</small>
+        </a>
+      {{ end }}
+    {{ end }}
+    </div>
+  </section>
+{{ end }}
+{{ if not $groups }}<p>No collections or series yet.</p>{{ end }}
+</div>
+{{ partial "footer/footer" . }}
+{{ end }}

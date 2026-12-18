@@ -225,3 +225,27 @@ body:has(#atlas) .container.main-container {max-width:1680px}
 }
 
 @media(max-width:640px){body:has(.article-content) .main-container{overflow-x:clip}}
+
+.mast .photo-menu{position:relative}
+.mast .photo-menu summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;cursor:pointer;list-style:none}
+.photo-menu summary::-webkit-details-marker{display:none}
+.photo-menu summary::after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-1px) rotate(45deg)}
+.photo-menu[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.mast .photo-menu div{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:20;padding:9px 16px;background:var(--body-background);box-shadow:0 8px 30px #0002;border:1px solid var(--card-separator-color);border-radius:5px;white-space:nowrap}
+.mast nav .photo-menu div a,.mast .photo-menu button{display:flex;align-items:center;min-height:44px;color:inherit;background:none;border:none;padding:0;font:inherit;cursor:pointer}
+.mast .photo-menu button:hover{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:520px){.mast .photo-menu div{left:-34px;transform:none}}
+body.albums-page .container.main-container{max-width:1390px}
+.album-index,.album-heading{color:var(--card-text-color-main)}
+.album-index section:not(:has(a)){display:none}
+.album-index section+section{margin-top:clamp(36px,6vw,90px)}
+.album-index h1,.album-heading h1{font:400 clamp(32px,4vw,54px)/1.14 var(--editorial);margin:12px 0 24px}
+.album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}
+.album-card{color:inherit;display:grid;grid-template-columns:1fr auto;gap:13px;align-items:baseline}
+.album-card div{grid-column:1/-1;aspect-ratio:16/10;overflow:hidden;border-radius:3px}
+.album-card img{display:block;width:100%;height:100%;object-fit:cover}
+.album-card h2{font:400 clamp(22px,2.1vw,32px)/1.2 var(--editorial);margin:0;overflow-wrap:anywhere}
+.album-card small,.album-heading a{font-size:14px;color:var(--card-text-color-secondary)}
+.album-card:hover h2,.album-heading a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+@media(prefers-reduced-motion:no-preference){.album-card img{transition:transform .6s ease}.album-card:hover img{transform:scale(1.035)}}
+@media(max-width:650px){.album-grid{grid-template-columns:1fr;gap:26px}.album-card small{font-size:12px}}

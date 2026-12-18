@@ -1,0 +1,19 @@
+{{- $result := slice -}}
+{{- range partial "helper/pages.html" .Site.Home -}}
+ {{- $result = $result | append (dict "type" "Story" "title" .Title "content" (.Plain | htmlUnescape) "location" .Params.location "tags" .Params.tags "permalink" .RelPermalink "image" .Params.image) -}}
+{{- end -}}
+{{- range hugo.Data.gallery -}}
+ {{- $post := false -}}
+ {{- with .post }}{{ $post = site.GetPage . }}{{ end -}}
+ {{- if or (not .post) $post -}}
+  {{- $location := .place -}}
+  {{- with $post }}{{ $location = $location | default .Params.location }}{{ end -}}
+  {{- $result = $result | append (dict "type" "Photo" "title" .alt "location" $location "tags" .tags "country" .country "groups" .collections "series" .series "image" (.thumb | default .src) "permalink" (printf "%s#photo-%s" site.Home.RelPermalink (md5 .src))) -}}
+ {{- end -}}
+{{- end -}}
+{{- if hugo.IsServer }}{{ range hugo.Data.testphotos }}{{ $pic := . }}
+ {{- with resources.Get (printf "testphotos/%s" .file) -}}
+  {{- $result = $result | append (dict "type" "Photo" "title" $pic.alt "location" (printf "%s (estimated)" $pic.place) "image" (.Resize "500x webp").RelPermalink "permalink" (printf "%s#photo-preview-%s" site.Home.RelPermalink (md5 $pic.file))) -}}
+ {{- end -}}
+{{ end }}{{ end -}}
+{{ jsonify $result }}

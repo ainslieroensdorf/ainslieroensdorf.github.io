@@ -42,21 +42,20 @@ html:has(#viewer[open]){overflow:hidden}
 #browse{width:min(390px,92vw);border:0;border-radius:6px;color:var(--card-text-color-main);background:var(--body-background);padding:26px;box-shadow:0 18px 60px #0003}
 #browse::backdrop{background:#15151065}
 #browse h2{font:normal 30px/1.2 var(--editorial);margin:0 0 24px}
-#browse label{display:block;margin-top:15px;font-size:13px}
+#browse label[hidden]{display:none}#browse label{display:block;margin-top:15px;font-size:13px}
 #browse select{font:inherit;font-size:16px;color:inherit;background:inherit;border:none;border-bottom:1px solid var(--card-separator-color);border-radius:0;min-height:44px;cursor:pointer;width:100%}
 #browse footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:24px}
 #browse button{cursor:pointer;border:0;border-radius:3px;color:inherit;background:none;padding:10px;font:inherit;font-size:15px;min-height:44px}
 #browse .apply{color:var(--accent-color-text);background:var(--accent-color);padding-inline:16px}
-.mast nav a[aria-haspopup="dialog"]{display:flex;align-items:center;justify-content:center;gap:6px}
-.mast nav a[aria-haspopup="dialog"]::after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-1px) rotate(45deg)}
 </style>
+<div class="album-heading" hidden><a href="{{ "collections/" | relURL }}">← Collections &amp; series</a><h1></h1></div>
 <dialog id="browse" aria-labelledby="browse-title">
 <form method="dialog">
 <h2 id="browse-title">Browse photographs</h2>
-<label>Collection or series
+<label hidden>Collection or series
 <select id="group-picker" aria-label="Collection or series"><option value="">All photos</option></select>
 </label><label>Tag<select id="tag-picker" aria-label="Tag"></select>
-</label><label>Order<select id="order-picker" aria-label="Photo order"><option value="">Curated order</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+</label><label>Order<select id="order-picker" aria-label="Photo order"><option value="curated">Curated order</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
 </label>
 <footer><button type="button" id="reset-photos">Reset</button><button class="apply">View <output aria-live="polite" id="photo-total"></output></button></footer>
 </form>
@@ -150,7 +149,8 @@ new IntersectionObserver(async entries=>{
   if(!viewer.open||!mapBox.offsetWidth)return
   const center=JSON.parse(shots[current].dataset.point)
   if(!mini){
-   mini=new maplibregl.Map({container:mapBox,center,zoom:9,style:book,interactive:false})
+   mini=new maplibregl.Map({container:mapBox,center,zoom:9,style:atlasStyle(),interactive:false})
+   followTheme(mini)
    marker=new maplibregl.Marker({color:'#a4492a'}).setLngLat(center).addTo(mini)
   }
   mini.resize()
@@ -280,9 +280,15 @@ for(const [key,label] of [['collections','Collections'],['series','Series']]){
  for(const name of names(key))group.append(new Option(name,key+':'+name))
  if(group.children.length)groupPicker.append(group)
 }
+const originalTitle=document.title
+function defaultOrder(){return groupPicker.value?'curated':'new'}
 function filterGallery(){
  const [kind,...parts]=groupPicker.value.split(':')
  const series=kind==='series'
+ const heading=document.querySelector('.album-heading')
+ heading.hidden=!kind
+ heading.querySelector('h1').textContent=parts.join(':')
+ document.title=kind?parts.join(':')+' · '+document.querySelector('.signature').textContent:originalTitle
  orderPicker.options[0].text=series?'Series order':'Curated order'
  const members=originals.filter(s=>!kind||s[kind].includes(parts.join(':')))
  const selected=tagPicker.value
@@ -292,7 +298,7 @@ function filterGallery(){
  }
  const order=orderPicker.value
  const result=members.filter(s=>!tagPicker.value||s.tags.includes(tagPicker.value))
- if(order){
+ if(order==='old'||order==='new'){
   result.sort((a,b)=>{
    if(isNaN(a.taken))return isNaN(b.taken)?0:1
    if(isNaN(b.taken))return -1
@@ -306,34 +312,31 @@ function filterGallery(){
  arrangeWall()
 }
 const browse=document.querySelector('#browse')
-const photosNav=document.querySelector('.mast nav a[aria-label="Photos"]')
-if(photosNav){
- photosNav.setAttribute('aria-haspopup','dialog')
- photosNav.onclick=e=>{
-  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-  e.preventDefault()
-  browse.showModal()
- }
+document.querySelector('#photo-options').onclick=()=>{
+ document.querySelector('.photo-menu').open=false
+ browse.showModal()
 }
 document.querySelector('#reset-photos').onclick=()=>{
- groupPicker.value=''
- groupPicker.dispatchEvent(new Event('change'))
+ tagPicker.value=''
+ orderPicker.value=defaultOrder()
+ orderPicker.dispatchEvent(new Event('change'))
 }
 browse.onclick=e=>{if(e.target===browse)browse.close()}
 function restoreGallery(){
  const query=new URLSearchParams(location.search)
  groupPicker.value=query.get('group')||''
- orderPicker.value=query.get('order')||''
+ orderPicker.value=query.get('order')||defaultOrder()
+ if(!orderPicker.value)orderPicker.value=defaultOrder()
  filterGallery()
  tagPicker.value=query.get('tag')||''
  filterGallery()
 }
 groupPicker.onchange=tagPicker.onchange=orderPicker.onchange=e=>{
- if(e.target===groupPicker){tagPicker.value='';orderPicker.value=''}
+ if(e.target===groupPicker){tagPicker.value='';orderPicker.value=defaultOrder()}
  filterGallery()
  const url=new URL(location.href)
  for(const [name,input] of [['group',groupPicker],['tag',tagPicker],['order',orderPicker]]){
-  if(input.value)url.searchParams.set(name,input.value)
+  if(input.value && !(input===orderPicker&&input.value===defaultOrder()))url.searchParams.set(name,input.value)
   else url.searchParams.delete(name)
  }
  history.replaceState(null,'',url)
