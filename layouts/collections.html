@@ -39,8 +39,17 @@
         {{ end }}
         <a href="{{ site.Home.RelPermalink }}?group={{ $key | urlquery }}" class="album-card">
           <div>{{ partial "thumbnail.html" (dict "src" ($cover.thumb | default $cover.src) "sizes" "(max-width:650px) 94vw, 46vw") }}</div>
+          {{ if eq $kind "series" }}
+          <article>
+            <small>{{ len $items }} {{ if eq (len $items) 1 }}photograph{{ else }}photographs{{ end }}</small>
+            <h2>{{ $name }}</h2>
+            {{ range $items }}{{ with .seriesIntro }}<p>{{ . | truncate 190 }}</p>{{ break }}{{ end }}{{ end }}
+            <span>View series →</span>
+          </article>
+          {{ else }}
           <h2>{{ $name }}</h2>
           <small>{{ len $items }} {{ if eq (len $items) 1 }}photograph{{ else }}photographs{{ end }}</small>
+          {{ end }}
         </a>
       {{ end }}
     {{ end }}

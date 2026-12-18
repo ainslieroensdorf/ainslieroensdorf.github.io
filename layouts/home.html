@@ -47,8 +47,28 @@ html:has(#viewer[open]){overflow:hidden}
 #browse footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:24px}
 #browse button{cursor:pointer;border:0;border-radius:3px;color:inherit;background:none;padding:10px;font:inherit;font-size:15px;min-height:44px}
 #browse .apply{color:var(--accent-color-text);background:var(--accent-color);padding-inline:16px}
+.exhibition .album-heading{max-width:780px;margin:clamp(12px,4vw,52px) auto clamp(30px,5vw,72px);text-align:center}
+.exhibition .album-heading h1{font:400 clamp(39px,5vw,76px)/1.06 var(--editorial);letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere;margin:20px auto}
+.exhibition .album-heading a{display:none}
+.exhibit-note,.plate-number,.plate-place{color:var(--card-text-color-secondary)}
+.exhibition #intro{max-width:600px;margin:0 auto 22px;font:normal clamp(17px,1.45vw,20px)/1.6 var(--base-font-family);white-space:pre-line;text-wrap:pretty;overflow-wrap:anywhere}
+#enter-series{font:inherit;font-size:15px;cursor:pointer;border:0;color:inherit;background:none;min-height:44px;text-decoration:underline;text-underline-offset:6px}
+.exhibition .wall{columns:auto;width:100%;max-width:1190px;margin:auto}
+.exhibition .wall button{position:static;width:100%;margin:0 auto clamp(62px,10vw,146px);color:var(--card-text-color-main);font:inherit}
+.exhibition .wall img{max-height:80svh;width:100%;height:auto;object-fit:contain;border-radius:0}
+.exhibition .wall button:hover img{filter:none}
+.plate{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin:18px auto 0;overflow-wrap:anywhere}
+.plate-title{font:italic 400 clamp(21px,2vw,28px)/1.25 var(--editorial)}
+.plate-place{font-size:14px}
+#series-end:not([hidden]){display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;padding:32px 0;border-top:1px solid var(--card-separator-color)}
+#series-end a{color:var(--card-text-color-main);font:400 clamp(20px,2vw,30px)/1.3 var(--editorial)}
+#series-end a:hover,#enter-series:hover{color:var(--accent-color)}
+@media(max-width:640px){.plate{flex-direction:column;align-items:center;margin-top:12px}.exhibition .album-heading{padding-inline:8px}}
+
+#photo-options[hidden],.plate-place:empty{display:none}
 </style>
-<div class="album-heading" hidden><a href="{{ "collections/" | relURL }}">← Collections &amp; series</a><h1></h1></div>
+<div class="album-heading" hidden><a href="{{ "collections/" | relURL }}">← Collections &amp; series</a><div class="exhibit-note" id="edition"></div><h1></h1>
+<div id="exhibit" hidden><p id="intro"></p><button id="enter-series">View full screen ↗</button></div></div>
 <dialog id="browse" aria-labelledby="browse-title">
 <form method="dialog">
 <h2 id="browse-title">Browse photographs</h2>
@@ -69,7 +89,7 @@ html:has(#viewer[open]){overflow:hidden}
   {{ if not $place }}{{ $place = .Params.location }}{{ end }}
 {{ end }}{{ end }}
 {{ if or (not .post) $story }}
-<button data-point="{{ $point | jsonify }}" data-meta="{{ .meta | default "" }}" data-story="{{ $story }}" data-place="{{ $place | default "" }}" data-id="{{ md5 .src }}" data-tags="{{ .tags | jsonify }}" data-collections="{{ .collections | jsonify }}" data-series="{{ .series | default "" }}" data-position="{{ .position | default 0 }}" data-date="{{ .taken | default "" }}" data-full="{{ .src }}">{{ partial "thumbnail.html" (dict "src" ($pic.thumb | default .src) "alt" .alt "width" .width "height" .height "sizes" "(max-width:760px) 47vw, (max-width:1800px) 31vw, 555px") }}</button>
+<button data-point="{{ $point | jsonify }}" data-meta="{{ .meta | default "" }}" data-story="{{ $story }}" data-place="{{ $place | default "" }}" data-id="{{ md5 .src }}" data-tags="{{ .tags | jsonify }}" data-collections="{{ .collections | jsonify }}" data-series="{{ .series | default "" }}" data-intro="{{ .seriesIntro | default "" }}" data-position="{{ .position | default 0 }}" data-date="{{ .taken | default "" }}" data-full="{{ .src }}">{{ partial "thumbnail.html" (dict "src" ($pic.thumb | default .src) "alt" .alt "width" .width "height" .height "sizes" "(max-width:760px) 47vw, (max-width:1800px) 31vw, 555px") }}</button>
 {{ end }}{{ end }}
 {{ if hugo.IsServer }}{{ range hugo.Data.testphotos }}{{ $p := . }}
 {{ with resources.Get (printf "testphotos/%s" .file) }}
@@ -77,6 +97,7 @@ html:has(#viewer[open]){overflow:hidden}
 <button data-id="preview-{{ md5 $p.file }}" data-full="{{ $large.RelPermalink }}" data-place="{{ $p.place }} (estimated)" data-meta="{{ $p.meta }}" data-point="{{ $p.point | jsonify }}"><img loading="lazy" src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ $p.alt }}"></button>
 {{ end }}{{ end }}{{ end }}
 </section>
+<nav id="series-end" aria-label="More exhibitions" hidden><a href="{{ "collections/" | relURL }}#series">← All series</a><a id="next-series"></a></nav>
 <dialog id="viewer" aria-label="Photograph">
 <div class="controls top"><span id="count"></span>
 <button id="zoom">Zoom</button><button id="play">Play</button>
@@ -98,6 +119,7 @@ const shots=[...document.querySelectorAll('.wall button')],viewer=document.query
 // Keep the reading order and viewer order identical, including across breakpoints.
 const wall=document.querySelector('.wall')
 function arrangeWall(){
+ if(document.body.classList.contains("exhibition"))return
  const width=wall.clientWidth
  if(!width)return
  const count=matchMedia('(max-width:760px)').matches?2:3
@@ -280,6 +302,47 @@ for(const [key,label] of [['collections','Collections'],['series','Series']]){
  for(const name of names(key))group.append(new Option(name,key+':'+name))
  if(group.children.length)groupPicker.append(group)
 }
+const seriesOrder={{ hugo.Data.album_order | default slice | jsonify | safeJS }}
+const exhibition=document.querySelector('#exhibit')
+const ending=document.querySelector('#series-end')
+function presentSeries(isSeries,members){
+ document.body.classList.toggle('exhibition',isSeries)
+ exhibition.hidden=ending.hidden=!isSeries
+ document.querySelector('#photo-options').hidden=isSeries
+ if(!isSeries)return
+ const name=members[0].dataset.series
+ const titles=names('series')
+ const ordered=[...new Set([...seriesOrder.filter(key=>key.startsWith('series:')).map(key=>key.slice(7)),...titles])].filter(t=>titles.includes(t))
+ const next=ordered[(ordered.indexOf(name)+1)%ordered.length]
+ const link=document.querySelector('#next-series')
+ link.hidden=next===name
+ link.textContent=next+' →'
+ link.href=location.pathname+'?'+new URLSearchParams({group:'series:'+next})
+ document.querySelector('#intro').textContent=members.find(s=>s.dataset.intro)?.dataset.intro||''
+ document.querySelector('#edition').textContent='Series   /   '+members.length+(members.length===1?' photograph':' photographs')
+ wall.classList.remove('ordered')
+ wall.style.height=''
+ shots.forEach((shot,i)=>{
+  shot.removeAttribute('style')
+  const img=shot.firstElementChild
+  img.sizes='(max-width:1260px) 94vw, 1190px'
+  if(!img.srcset)img.src=shot.dataset.full
+  if(i===0)img.loading='eager'
+  const plate=document.createElement('span')
+  plate.className='plate'
+  for(const [kind,value] of [['number',String(i+1).padStart(2,'0')],['title',img.alt],['place',shot.dataset.place]]){
+   if(!value||kind==='place'&&value===img.alt)continue
+   const label=document.createElement('span')
+   label.className='plate-'+kind
+   label.textContent=value
+   plate.append(label)
+  }
+  shot.querySelector('.plate')?.remove()
+  shot.append(plate)
+ })
+}
+document.querySelector('#enter-series').onclick=()=>visit(0)
+
 const originalTitle=document.title
 function defaultOrder(){return groupPicker.value?'curated':'new'}
 function filterGallery(){
@@ -296,6 +359,7 @@ function filterGallery(){
  for(const tag of names('tags')){
   if(members.some(s=>s.tags.includes(tag)))tagPicker.add(new Option(tag,tag,false,tag===selected))
  }
+ if(series){tagPicker.value='';orderPicker.value='curated'}
  const order=orderPicker.value
  const result=members.filter(s=>!tagPicker.value||s.tags.includes(tagPicker.value))
  if(order==='old'||order==='new'){
@@ -308,6 +372,7 @@ function filterGallery(){
  shots.splice(0,shots.length,...result)
  for(const shot of originals)shot.hidden=!shots.includes(shot)
  wall.append(...shots)
+ presentSeries(series,members)
  document.querySelector('#photo-total').textContent=shots.length+(shots.length===1?' photograph':' photographs')
  arrangeWall()
 }

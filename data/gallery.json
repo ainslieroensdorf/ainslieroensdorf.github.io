@@ -56,9 +56,6 @@
       47.49135
     ],
     "place": "Zürich Airport, Switzerland",
-    "collections": [
-      "In transit"
-    ],
     "tags": [
       "aviation"
     ]
@@ -96,9 +93,6 @@
       -41.23002
     ],
     "place": "Cook Strait, New Zealand",
-    "collections": [
-      "In transit"
-    ],
     "tags": [
       "coast",
       "night"
@@ -164,15 +158,15 @@
     ],
     "place": "Off the coast of Chiba, Japan",
     "collections": [
-      "Japan",
-      "In transit"
+      "Japan"
     ],
     "tags": [
       "aviation",
       "mountains"
     ],
     "series": "From Tokyo to the Alps",
-    "position": 1
+    "position": 1,
+    "seriesIntro": "Mount Fuji rises above the clouds outside the aeroplane window. Down on Nakamise, the street fills the frame. In Kamikochi the view opens out again, this time from the valley floor."
   },
   {
     "src": "/uploads/ddd5187114841a18a268ba41.webp",
@@ -281,6 +275,10 @@
       "sunrise"
     ],
     "series": "Hong Kong in changing light",
-    "position": 1
+    "position": 1,
+    "covers": [
+      "series:Hong Kong in changing light"
+    ],
+    "seriesIntro": "The first light reaches Lantau Peak. From Lugard Road the city spreads across the harbour, then the view narrows to the lines of M+. In the last photograph, haze softens the skyline until the buildings almost disappear."
   }
 ]

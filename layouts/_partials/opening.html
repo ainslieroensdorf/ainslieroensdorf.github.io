@@ -41,7 +41,7 @@
  const curtain=document.getElementById('opening')
  const nav=performance.getEntriesByType('navigation')[0]?.type
  const internal=document.referrer && new URL(document.referrer).origin===location.origin
- if(location.hash || nav==='back_forward' || (internal && nav!=='reload') ||
+ if(new URLSearchParams(location.search).has("group") || location.hash || nav==='back_forward' || (internal && nav!=='reload') ||
     matchMedia('(prefers-reduced-motion: reduce)').matches) return
  const covers={{ $covers }}
  const suited=covers.filter(c=>c.portrait===(innerHeight>innerWidth))
