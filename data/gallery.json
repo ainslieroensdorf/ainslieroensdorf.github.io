@@ -18,9 +18,7 @@
     "tags": [
       "skyline",
       "light"
-    ],
-    "series": "Hong Kong in changing light",
-    "position": 4
+    ]
   },
   {
     "src": "/uploads/096ce9728138a0368ee164a4.webp",
@@ -117,9 +115,7 @@
     "tags": [
       "architecture",
       "city"
-    ],
-    "series": "Hong Kong in changing light",
-    "position": 3
+    ]
   },
   {
     "src": "/uploads/858c6e99edea55b9677bb78b.webp",
@@ -140,9 +136,7 @@
     "tags": [
       "city",
       "skyline"
-    ],
-    "series": "Hong Kong in changing light",
-    "position": 2
+    ]
   },
   {
     "src": "/uploads/1494c3371a8d0c04b9bcec18.webp",
@@ -163,10 +157,7 @@
     "tags": [
       "aviation",
       "mountains"
-    ],
-    "series": "From Tokyo to the Alps",
-    "position": 1,
-    "seriesIntro": "Mount Fuji rises above the clouds outside the aeroplane window. Down on Nakamise, the street fills the frame. In Kamikochi the view opens out again, this time from the valley floor."
+    ]
   },
   {
     "src": "/uploads/ddd5187114841a18a268ba41.webp",
@@ -187,9 +178,7 @@
     "tags": [
       "city",
       "street"
-    ],
-    "series": "From Tokyo to the Alps",
-    "position": 2
+    ]
   },
   {
     "src": "/uploads/d5739aedc12d57c3fddae598.webp",
@@ -209,9 +198,7 @@
     ],
     "tags": [
       "mountains"
-    ],
-    "series": "From Tokyo to the Alps",
-    "position": 3
+    ]
   },
   {
     "src": "/uploads/d0305392d6ad96da652d9e77.webp",
@@ -273,12 +260,6 @@
     "tags": [
       "mountains",
       "sunrise"
-    ],
-    "series": "Hong Kong in changing light",
-    "position": 1,
-    "covers": [
-      "series:Hong Kong in changing light"
-    ],
-    "seriesIntro": "The first light reaches Lantau Peak. From Lugard Road the city spreads across the harbour, then the view narrows to the lines of M+. In the last photograph, haze softens the skyline until the buildings almost disappear."
+    ]
   }
 ]
