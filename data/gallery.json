@@ -52,19 +52,6 @@
     ]
   },
   {
-    "src": "/uploads/48e15336ae9df01ebec1de7a.webp",
-    "thumb": "/uploads/48e15336ae9df01ebec1de7a-sm.webp",
-    "width": 800,
-    "height": 500,
-    "meta": "DC-GF10 · LUMIX G 14/F2.5 · 14 mm · ƒ/9 · 1/500 s · ISO 200 · 2026-11-01",
-    "alt": "M+ Museum",
-    "featured": true,
-    "point": [
-      114.15918,
-      22.30052
-    ]
-  },
-  {
     "src": "/uploads/0b01f828471bbb4ee1831c2f.webp",
     "thumb": "/uploads/0b01f828471bbb4ee1831c2f-sm.webp",
     "width": 800,
@@ -75,6 +62,19 @@
     "point": [
       174.10824,
       -41.23002
+    ]
+  },
+  {
+    "src": "/uploads/48e15336ae9df01ebec1de7a.webp",
+    "thumb": "/uploads/48e15336ae9df01ebec1de7a-sm.webp",
+    "width": 800,
+    "height": 500,
+    "meta": "DC-GF10 · LUMIX G 14/F2.5 · 14 mm · ƒ/9 · 1/500 s · ISO 200 · 2026-11-01",
+    "alt": "M+ Museum",
+    "featured": true,
+    "point": [
+      114.15918,
+      22.30052
     ]
   },
   {
