@@ -10,7 +10,17 @@
     "point": [
       114.19209,
       22.35236
-    ]
+    ],
+    "place": "Hong Kong",
+    "collections": [
+      "Hong Kong"
+    ],
+    "tags": [
+      "skyline",
+      "light"
+    ],
+    "series": "Hong Kong in changing light",
+    "position": 4
   },
   {
     "src": "/uploads/096ce9728138a0368ee164a4.webp",
@@ -23,6 +33,14 @@
     "point": [
       -3.16194,
       55.944
+    ],
+    "place": "Edinburgh, Scotland",
+    "collections": [
+      "Scotland"
+    ],
+    "tags": [
+      "city",
+      "evening"
     ]
   },
   {
@@ -36,6 +54,13 @@
     "point": [
       8.52792,
       47.49135
+    ],
+    "place": "Zürich Airport, Switzerland",
+    "collections": [
+      "In transit"
+    ],
+    "tags": [
+      "aviation"
     ]
   },
   {
@@ -49,6 +74,13 @@
     "point": [
       -2.8183,
       56.18973
+    ],
+    "place": "Fife, Scotland",
+    "collections": [
+      "Scotland"
+    ],
+    "tags": [
+      "architecture"
     ]
   },
   {
@@ -62,6 +94,14 @@
     "point": [
       174.10824,
       -41.23002
+    ],
+    "place": "Cook Strait, New Zealand",
+    "collections": [
+      "In transit"
+    ],
+    "tags": [
+      "coast",
+      "night"
     ]
   },
   {
@@ -75,7 +115,17 @@
     "point": [
       114.15918,
       22.30052
-    ]
+    ],
+    "place": "Kowloon, Hong Kong",
+    "collections": [
+      "Hong Kong"
+    ],
+    "tags": [
+      "architecture",
+      "city"
+    ],
+    "series": "Hong Kong in changing light",
+    "position": 3
   },
   {
     "src": "/uploads/858c6e99edea55b9677bb78b.webp",
@@ -88,7 +138,17 @@
     "point": [
       114.14316,
       22.27772
-    ]
+    ],
+    "place": "Lugard Road, Hong Kong",
+    "collections": [
+      "Hong Kong"
+    ],
+    "tags": [
+      "city",
+      "skyline"
+    ],
+    "series": "Hong Kong in changing light",
+    "position": 2
   },
   {
     "src": "/uploads/1494c3371a8d0c04b9bcec18.webp",
@@ -101,7 +161,18 @@
     "point": [
       140.18005,
       34.93168
-    ]
+    ],
+    "place": "Off the coast of Chiba, Japan",
+    "collections": [
+      "Japan",
+      "In transit"
+    ],
+    "tags": [
+      "aviation",
+      "mountains"
+    ],
+    "series": "From Tokyo to the Alps",
+    "position": 1
   },
   {
     "src": "/uploads/ddd5187114841a18a268ba41.webp",
@@ -114,7 +185,17 @@
     "point": [
       139.79651,
       35.71232
-    ]
+    ],
+    "place": "Asakusa, Tokyo, Japan",
+    "collections": [
+      "Japan"
+    ],
+    "tags": [
+      "city",
+      "street"
+    ],
+    "series": "From Tokyo to the Alps",
+    "position": 2
   },
   {
     "src": "/uploads/d5739aedc12d57c3fddae598.webp",
@@ -127,7 +208,16 @@
     "point": [
       137.63778,
       36.24888
-    ]
+    ],
+    "place": "Kamikochi, Japan",
+    "collections": [
+      "Japan"
+    ],
+    "tags": [
+      "mountains"
+    ],
+    "series": "From Tokyo to the Alps",
+    "position": 3
   },
   {
     "src": "/uploads/d0305392d6ad96da652d9e77.webp",
@@ -140,6 +230,13 @@
     "point": [
       118.06547,
       24.44075
+    ],
+    "place": "Xiamen, China",
+    "collections": [
+      "China"
+    ],
+    "tags": [
+      "architecture"
     ]
   },
   {
@@ -153,6 +250,14 @@
     "point": [
       117.2097,
       40.69422
+    ],
+    "place": "Great Wall, China",
+    "collections": [
+      "China"
+    ],
+    "tags": [
+      "mountains",
+      "architecture"
     ]
   },
   {
@@ -166,6 +271,16 @@
     "point": [
       113.91998,
       22.24934
-    ]
+    ],
+    "place": "Lantau Peak, Hong Kong",
+    "collections": [
+      "Hong Kong"
+    ],
+    "tags": [
+      "mountains",
+      "sunrise"
+    ],
+    "series": "Hong Kong in changing light",
+    "position": 1
   }
 ]

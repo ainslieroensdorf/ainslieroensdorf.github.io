@@ -1,7 +1,7 @@
 {{ define "main" }}
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
 <style>
-#atlas{height:clamp(360px,65vh,850px);border-radius:var(--card-border-radius);background:#303d3d}
+#atlas{height:clamp(390px,73svh,960px);border-radius:var(--card-border-radius);background:#303d3d}
 .places{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.places button{font:inherit;color:var(--card-text-color-main);background:var(--card-background);box-shadow:var(--shadow-l1);border:0;border-radius:10px;padding:14px;cursor:pointer}.places a{color:var(--accent-color);padding:10px}.maplibregl-popup a{color:#174968;font-size:15px}.maplibregl-popup img{width:100%}
 
 
@@ -22,6 +22,10 @@
 @media(max-width:560px){#layers output{width:100%;margin:6px 0 0}#layers button{padding:10px 12px}}
 .places [hidden],.photo-pin[hidden],.maplibregl-popup-content [hidden]{display:none!important}
 .photo-pin.story-pin{border-radius:5px}
+.open-photo{display:block;position:relative;margin-bottom:9px}
+.open-photo::after{content:attr(data-action);position:absolute;bottom:0;left:0;padding:5px 8px;color:white;background:#101111cc;font:13px/1.4 var(--base-font-family)}
+.maplibregl-popup-content small{display:block;margin:5px 0;font-size:13px}
+.photo-pin img{pointer-events:none}
 </style>
 <div id="layers" role="group" aria-label="Show on map">
 <button data-mode="both" aria-pressed="true">Both</button>
@@ -33,18 +37,18 @@
 <div class="places"><button id="world">World</button>
 {{ range where site.RegularPages "Section" "post" }}{{ if isset .Params "coordinates" }}
 <div><button class="place" data-slug="{{ .Slug }}" data-coordinates="{{ .Params.coordinates | jsonify }}" data-title="{{ .Title }}" data-image="{{ .Params.image }}" data-url="{{ .RelPermalink }}">{{ .Params.location }}{{ $story := . }}
-{{ range hugo.Data.gallery }}{{ if and .post (not .point) (eq (site.GetPage .post) $story) }}<img hidden data-src="{{ .src }}" alt="{{ .alt }}">{{ end }}{{ end }}</button><a href="{{ .RelPermalink }}">Story ↗</a></div>
+{{ range hugo.Data.gallery }}{{ if and .post (not .point) (eq (site.GetPage .post) $story) }}<img hidden data-link="{{ site.Home.RelPermalink }}#photo-{{ md5 .src }}" data-src="{{ .src }}" alt="{{ .alt }}">{{ end }}{{ end }}</button><a href="{{ .RelPermalink }}">Story ↗</a></div>
 {{ end }}{{ end }}
 {{ range hugo.Data.gallery }}
 {{ if and .point (or (not .post) (site.GetPage .post)) }}
 <button class="place" data-coordinates="{{ .point | jsonify }}">{{ .place | default .alt }}
-<img hidden data-src="{{ .thumb | default .src }}" alt="{{ .alt }}"></button>
+<img hidden data-link="{{ site.Home.RelPermalink }}#photo-{{ md5 .src }}" data-src="{{ .thumb | default .src }}" alt="{{ .alt }}"></button>
 {{ end }}{{ end }}
 {{ if hugo.IsServer }}
 {{ $names := slice }}{{ range hugo.Data.testphotos }}{{ $names = $names | append .place }}{{ end }}{{ range $place := uniq $names }}
 {{ $group := where hugo.Data.testphotos "place" $place }}
 <button class="place" data-coordinates="{{ (index $group 0).point | jsonify }}">{{ $place }} · est.
-{{ range $group }}{{ $alt := .alt }}{{ with resources.Get (printf "testphotos/%s" .file) }}<img hidden src="{{ (.Resize "500x webp").RelPermalink }}" alt="{{ $alt }}">{{ end }}{{ end }}</button>
+{{ range $group }}{{ $alt := .alt }}{{ $id := md5 .file }}{{ with resources.Get (printf "testphotos/%s" .file) }}<img hidden data-link="{{ site.Home.RelPermalink }}#photo-preview-{{ $id }}" src="{{ (.Resize "500x webp").RelPermalink }}" alt="{{ $alt }}">{{ end }}{{ end }}</button>
 {{ end }}{{ end }}</div>
 <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 {{ partial "atlas-style.html" . }}
@@ -78,12 +82,18 @@ for(const btn of document.querySelectorAll('.place')){
  if(d.url) title.href=d.url
  const locationLabel=document.createElement('small'),next=document.createElement('button')
  const place=btn.innerText.trim()
- card.append(img,locationLabel,caption,title,next)
+ const openPhoto=document.createElement('a')
+ openPhoto.className='open-photo'
+ openPhoto.append(img)
+ card.append(openPhoto,locationLabel,caption,title,next)
  next.onclick=()=>{index=(index+1)%photos.length;update()}
  function update(){
   const photo=mode!=='posts' && photos[index]
   img.src=photo?(photo.dataset.src || photo.src):d.image
   img.alt=photo?photo.alt:d.title
+  openPhoto.href=photo?photo.dataset.link:d.url
+  openPhoto.setAttribute('aria-label',(photo?'View full screen: ':'Read: ')+img.alt)
+  openPhoto.dataset.action=photo?'View full screen ↗':'Read story ↗'
   caption.hidden=!photo || (mode==='both' && !!d.url)
   caption.textContent=img.alt
   locationLabel.textContent=place
@@ -115,8 +125,17 @@ for(const btn of document.querySelectorAll('.place')){
  function show(){
   active?.remove();active=popup;update();popup.setLngLat(point).addTo(globe)
  }
- pin.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches)show()}
- pin.onclick=e=>{e.stopPropagation();show()}
+ let start,dragged
+ pin.onpointerdown=e=>{start=[e.clientX,e.clientY];dragged=false}
+ pin.onpointermove=e=>{
+  if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>6)dragged=true
+ }
+ pin.onpointercancel=()=>{dragged=true}
+ pin.onclick=e=>{
+  e.stopPropagation()
+  if(e.detail&&(dragged||globe.isMoving()||start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>6))return
+  show()
+ }
  btn.onclick=()=>{document.getElementById("atlas").scrollIntoView({block:"nearest"});globe.flyTo({center:point,zoom:10,offset:[0,65],duration:1300});show()}
  if(d.slug && location.hash==='#'+d.slug)globe.once('load',()=>{if(!btn.parentElement.hidden)btn.click()})
 }

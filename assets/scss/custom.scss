@@ -144,7 +144,7 @@ body:not(.photo-home) .container.main-container {
     width:100%;max-width:1050px;padding:0 clamp(12px,3vw,42px);
 }
 body .main-container main.main {padding-top:0;min-width:0;width:100%}
-body:has(#atlas) .container.main-container {max-width:1550px}
+body:has(#atlas) .container.main-container {max-width:1680px}
 .contents {color:var(--card-text-color-main);margin:0 auto;width:100%;max-width:840px;line-height:1.7}
 .contents summary {cursor:pointer}
 .social-end {display:flex;gap:2rem;font-size:14px;padding:20px 0 36px}
@@ -218,7 +218,7 @@ body:has(#atlas) .container.main-container {max-width:1550px}
 
 @media(max-width:930px){
   .mast {gap:5px;padding-block:16px 10px}
-  .mast nav {gap:0;flex-wrap:wrap;justify-content:space-evenly}
+  .mast nav {gap:0;flex-wrap:wrap;justify-content:space-between;width:100%;max-width:470px}
   .mast nav a,.mast #dark-mode-toggle,.mast .signature {display:grid;place-items:center;min-height:44px;min-width:44px}
   .main-container main.main {min-width:0}
   .article-content {overflow-wrap:anywhere}

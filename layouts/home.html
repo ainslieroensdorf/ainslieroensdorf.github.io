@@ -38,7 +38,29 @@ html:has(#viewer[open]){overflow:hidden}
 #viewer::backdrop{background:#101111}
 @media(max-width:420px){#viewer .top{font-size:13px;padding:0 2vw}}
 @media(prefers-reduced-motion:reduce){#viewer .controls{transition:none}}
+ .wall button[hidden]{display:none}
+#browse{width:min(390px,92vw);border:0;border-radius:6px;color:var(--card-text-color-main);background:var(--body-background);padding:26px;box-shadow:0 18px 60px #0003}
+#browse::backdrop{background:#15151065}
+#browse h2{font:normal 30px/1.2 var(--editorial);margin:0 0 24px}
+#browse label{display:block;margin-top:15px;font-size:13px}
+#browse select{font:inherit;font-size:16px;color:inherit;background:inherit;border:none;border-bottom:1px solid var(--card-separator-color);border-radius:0;min-height:44px;cursor:pointer;width:100%}
+#browse footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:24px}
+#browse button{cursor:pointer;border:0;border-radius:3px;color:inherit;background:none;padding:10px;font:inherit;font-size:15px;min-height:44px}
+#browse .apply{color:var(--accent-color-text);background:var(--accent-color);padding-inline:16px}
+.mast nav a[aria-haspopup="dialog"]{display:flex;align-items:center;justify-content:center;gap:6px}
+.mast nav a[aria-haspopup="dialog"]::after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-1px) rotate(45deg)}
 </style>
+<dialog id="browse" aria-labelledby="browse-title">
+<form method="dialog">
+<h2 id="browse-title">Browse photographs</h2>
+<label>Collection or series
+<select id="group-picker" aria-label="Collection or series"><option value="">All photos</option></select>
+</label><label>Tag<select id="tag-picker" aria-label="Tag"></select>
+</label><label>Order<select id="order-picker" aria-label="Photo order"><option value="">Curated order</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+</label>
+<footer><button type="button" id="reset-photos">Reset</button><button class="apply">View <output aria-live="polite" id="photo-total"></output></button></footer>
+</form>
+</dialog>
 <section class="wall" aria-label="Selected photographs">
 {{ range hugo.Data.gallery }}{{ $pic := . }}
 {{ $point := .point }}{{ $place := .place }}{{ $story := "" }}
@@ -48,12 +70,12 @@ html:has(#viewer[open]){overflow:hidden}
   {{ if not $place }}{{ $place = .Params.location }}{{ end }}
 {{ end }}{{ end }}
 {{ if or (not .post) $story }}
-<button data-point="{{ $point | jsonify }}" data-meta="{{ .meta | default "" }}" data-story="{{ $story }}" data-place="{{ $place | default "" }}" data-id="{{ md5 .src }}" data-full="{{ .src }}">{{ partial "thumbnail.html" (dict "src" ($pic.thumb | default .src) "alt" .alt "width" .width "height" .height "sizes" "(max-width:760px) 47vw, (max-width:1800px) 31vw, 555px") }}</button>
+<button data-point="{{ $point | jsonify }}" data-meta="{{ .meta | default "" }}" data-story="{{ $story }}" data-place="{{ $place | default "" }}" data-id="{{ md5 .src }}" data-tags="{{ .tags | jsonify }}" data-collections="{{ .collections | jsonify }}" data-series="{{ .series | default "" }}" data-position="{{ .position | default 0 }}" data-date="{{ .taken | default "" }}" data-full="{{ .src }}">{{ partial "thumbnail.html" (dict "src" ($pic.thumb | default .src) "alt" .alt "width" .width "height" .height "sizes" "(max-width:760px) 47vw, (max-width:1800px) 31vw, 555px") }}</button>
 {{ end }}{{ end }}
 {{ if hugo.IsServer }}{{ range hugo.Data.testphotos }}{{ $p := . }}
 {{ with resources.Get (printf "testphotos/%s" .file) }}
 {{ $small := .Resize "800x webp q82" }}{{ $large := .Resize "1920x webp q88" }}
-<button data-full="{{ $large.RelPermalink }}" data-place="{{ $p.place }} (estimated)" data-meta="{{ $p.meta }}" data-point="{{ $p.point | jsonify }}"><img loading="lazy" src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ $p.alt }}"></button>
+<button data-id="preview-{{ md5 $p.file }}" data-full="{{ $large.RelPermalink }}" data-place="{{ $p.place }} (estimated)" data-meta="{{ $p.meta }}" data-point="{{ $p.point | jsonify }}"><img loading="lazy" src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ $p.alt }}"></button>
 {{ end }}{{ end }}{{ end }}
 </section>
 <dialog id="viewer" aria-label="Photograph">
@@ -185,7 +207,7 @@ function show(i){
  full.src=d.full
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{opacity:.3},{opacity:1}],{duration:310})
  control('count').textContent=(current+1)+' / '+shots.length
- control('share').hidden=!d.id
+ control('share').hidden=!d.id||d.id.startsWith('preview-')
  control('share').textContent='Share'
  viewer.querySelector('.caption').textContent=photo.alt
  const list=viewer.querySelector('dl')
@@ -198,6 +220,13 @@ function show(i){
   value.textContent=v.replace(/^ISO /,'')
   list.append(term,value)
  })
+ for(const [label,text] of [['Series',d.series],['Collections',shot.collections.join(', ')],['Tags',shot.tags.join(' · ')]]){
+  if(!text)continue
+  const dt=document.createElement('dt'),dd=document.createElement('dd')
+  dt.textContent=label
+  dd.textContent=text
+  list.append(dt,dd)
+ }
  const link=viewer.querySelector('.story')
  link.hidden=!d.story
  link.href=d.story||'#'
@@ -217,6 +246,11 @@ function visit(i){
  history[push?'pushState':'replaceState']({gallery:true},'',location.pathname+location.search+(id?'#photo-'+id:''))
 }
 function route(){
+ restoreGallery()
+ if(location.hash.startsWith('#photo-')&&!shots.some(s=>'#photo-'+s.dataset.id===location.hash)){
+  groupPicker.value=tagPicker.value=''
+  filterGallery()
+ }
  const i=shots.findIndex(s=>s.dataset.id&&'#photo-'+s.dataset.id===location.hash)
  if(i>=0)show(i)
  else viewer.close()
@@ -226,7 +260,85 @@ function closeViewer(){
  else history.replaceState(null,'',location.pathname+location.search)
  viewer.close()
 }
-shots.forEach((shot,i)=>shot.onclick=()=>visit(i))
+const originals=shots.slice()
+const groupPicker=document.querySelector('#group-picker')
+const tagPicker=document.querySelector('#tag-picker')
+const orderPicker=document.querySelector('#order-picker')
+const names=key=>[...new Set(originals.flatMap(s=>s[key]))].sort((a,b)=>a.localeCompare(b))
+for(const shot of originals){
+ const d=shot.dataset
+ shot.collections=JSON.parse(d.collections||'null')||[]
+ shot.tags=JSON.parse(d.tags||'null')||[]
+ shot.series=d.series?[d.series]:[]
+ const stamp=d.date||d.meta?.split('·').pop().trim()
+ shot.taken=stamp&&/^([0-9]{4}-|[0-9]+ [A-Za-z]+ )/.test(stamp)?Date.parse(stamp):NaN
+ shot.onclick=()=>visit(shots.indexOf(shot))
+}
+for(const [key,label] of [['collections','Collections'],['series','Series']]){
+ const group=document.createElement('optgroup')
+ group.label=label
+ for(const name of names(key))group.append(new Option(name,key+':'+name))
+ if(group.children.length)groupPicker.append(group)
+}
+function filterGallery(){
+ const [kind,...parts]=groupPicker.value.split(':')
+ const series=kind==='series'
+ orderPicker.options[0].text=series?'Series order':'Curated order'
+ const members=originals.filter(s=>!kind||s[kind].includes(parts.join(':')))
+ const selected=tagPicker.value
+ tagPicker.replaceChildren(new Option('All tags',''))
+ for(const tag of names('tags')){
+  if(members.some(s=>s.tags.includes(tag)))tagPicker.add(new Option(tag,tag,false,tag===selected))
+ }
+ const order=orderPicker.value
+ const result=members.filter(s=>!tagPicker.value||s.tags.includes(tagPicker.value))
+ if(order){
+  result.sort((a,b)=>{
+   if(isNaN(a.taken))return isNaN(b.taken)?0:1
+   if(isNaN(b.taken))return -1
+   return (a.taken-b.taken)*(order==='old'?1:-1)
+  })
+ }else if(series)result.sort((a,b)=>(+a.dataset.position||Infinity)-(+b.dataset.position||Infinity))
+ shots.splice(0,shots.length,...result)
+ for(const shot of originals)shot.hidden=!shots.includes(shot)
+ wall.append(...shots)
+ document.querySelector('#photo-total').textContent=shots.length+(shots.length===1?' photograph':' photographs')
+ arrangeWall()
+}
+const browse=document.querySelector('#browse')
+const photosNav=document.querySelector('.mast nav a[aria-label="Photos"]')
+if(photosNav){
+ photosNav.setAttribute('aria-haspopup','dialog')
+ photosNav.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  browse.showModal()
+ }
+}
+document.querySelector('#reset-photos').onclick=()=>{
+ groupPicker.value=''
+ groupPicker.dispatchEvent(new Event('change'))
+}
+browse.onclick=e=>{if(e.target===browse)browse.close()}
+function restoreGallery(){
+ const query=new URLSearchParams(location.search)
+ groupPicker.value=query.get('group')||''
+ orderPicker.value=query.get('order')||''
+ filterGallery()
+ tagPicker.value=query.get('tag')||''
+ filterGallery()
+}
+groupPicker.onchange=tagPicker.onchange=orderPicker.onchange=e=>{
+ if(e.target===groupPicker){tagPicker.value='';orderPicker.value=''}
+ filterGallery()
+ const url=new URL(location.href)
+ for(const [name,input] of [['group',groupPicker],['tag',tagPicker],['order',orderPicker]]){
+  if(input.value)url.searchParams.set(name,input.value)
+  else url.searchParams.delete(name)
+ }
+ history.replaceState(null,'',url)
+}
+
 window.addEventListener('popstate',route)
 viewer.oncancel=e=>{e.preventDefault();closeViewer()}
 viewer.onclose=()=>{
