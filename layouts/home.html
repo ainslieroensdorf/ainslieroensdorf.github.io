@@ -96,7 +96,7 @@ html:has(#viewer[open]){overflow:hidden}
   {{ if not $place }}{{ $place = .Params.location }}{{ end }}
 {{ end }}{{ end }}
 {{ if or (not .post) $story }}
-<button data-point="{{ $point | jsonify }}" data-meta="{{ .meta | default "" }}" data-story="{{ $story }}" data-place="{{ $place | default "" }}" data-id="{{ md5 .src }}" data-tags="{{ .tags | jsonify }}" data-collections="{{ .collections | jsonify }}" data-series="{{ .series | default "" }}" data-note="{{ .seriesNote | default "" }}" data-intro="{{ .seriesIntro | default "" }}" data-position="{{ .position | default 0 }}" data-date="{{ .taken | default "" }}" data-full="{{ .src }}">{{ partial "thumbnail.html" (dict "src" ($pic.thumb | default .src) "alt" .alt "width" .width "height" .height "sizes" "(max-width:760px) 47vw, (max-width:1800px) 31vw, 555px") }}</button>
+<button data-point="{{ $point | jsonify }}" data-meta="{{ .meta | default "" }}" data-story="{{ $story }}" data-place="{{ $place | default "" }}" data-id="{{ md5 (replace .src "https://images.ainslie-roensdorf.com/gallery/" "/uploads/") }}" data-tags="{{ .tags | jsonify }}" data-collections="{{ .collections | jsonify }}" data-series="{{ .series | default "" }}" data-note="{{ .seriesNote | default "" }}" data-intro="{{ .seriesIntro | default "" }}" data-position="{{ .position | default 0 }}" data-date="{{ .taken | default "" }}" data-full="{{ .src }}">{{ partial "thumbnail.html" (dict "src" ($pic.thumb | default .src) "alt" .alt "width" .width "height" .height "sizes" "(max-width:760px) 47vw, (max-width:1800px) 31vw, 555px") }}</button>
 {{ end }}{{ end }}
 {{ if hugo.IsServer }}{{ range hugo.Data.testphotos }}{{ $p := . }}
 {{ with resources.Get (printf "testphotos/%s" .file) }}

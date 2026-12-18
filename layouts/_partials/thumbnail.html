@@ -1,6 +1,6 @@
 {{- $src := .src -}}
 {{- $set := slice -}}
-{{- if hasPrefix $src "https://images.ainslie-roensdorf.com/" -}}
+{{- if and (hasPrefix $src "https://images.ainslie-roensdorf.com/") (not (hasPrefix $src "https://images.ainslie-roensdorf.com/gallery/")) -}}
   {{- with try (resources.GetRemote $src) -}}
     {{- with .Value -}}
       {{- $image := . -}}

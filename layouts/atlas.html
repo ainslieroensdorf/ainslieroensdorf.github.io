@@ -47,12 +47,12 @@
 <div class="places"><button id="world">World</button>
 {{ range where site.RegularPages "Section" "post" }}{{ if isset .Params "coordinates" }}
 <div><button class="place" data-country="{{ .Params.country | default "" }}" data-slug="{{ .Slug }}" data-coordinates="{{ .Params.coordinates | jsonify }}" data-title="{{ .Title }}" data-image="{{ .Params.image }}" data-url="{{ .RelPermalink }}">{{ .Params.location }}{{ $story := . }}
-{{ range hugo.Data.gallery }}{{ if and .post (not .point) (eq (site.GetPage .post) $story) }}<img hidden data-link="{{ site.Home.RelPermalink }}#photo-{{ md5 .src }}" data-src="{{ .src }}" alt="{{ .alt }}">{{ end }}{{ end }}</button><a href="{{ .RelPermalink }}">Story ↗</a></div>
+{{ range hugo.Data.gallery }}{{ if and .post (not .point) (eq (site.GetPage .post) $story) }}<img hidden data-link="{{ site.Home.RelPermalink }}#photo-{{ md5 (replace .src "https://images.ainslie-roensdorf.com/gallery/" "/uploads/") }}" data-src="{{ .src }}" alt="{{ .alt }}">{{ end }}{{ end }}</button><a href="{{ .RelPermalink }}">Story ↗</a></div>
 {{ end }}{{ end }}
 {{ range hugo.Data.gallery }}
 {{ if and .point (or (not .post) (site.GetPage .post)) }}
 <button class="place" data-country="{{ .country | default "" }}" data-coordinates="{{ .point | jsonify }}">{{ .place | default .alt }}
-<img hidden data-link="{{ site.Home.RelPermalink }}#photo-{{ md5 .src }}" data-src="{{ .thumb | default .src }}" alt="{{ .alt }}"></button>
+<img hidden data-link="{{ site.Home.RelPermalink }}#photo-{{ md5 (replace .src "https://images.ainslie-roensdorf.com/gallery/" "/uploads/") }}" data-src="{{ .thumb | default .src }}" alt="{{ .alt }}"></button>
 {{ end }}{{ end }}
 {{ if hugo.IsServer }}
 {{ $names := slice }}{{ range hugo.Data.testphotos }}{{ $names = $names | append .place }}{{ end }}{{ range $place := uniq $names }}

@@ -8,7 +8,7 @@
  {{- if or (not .post) $post -}}
   {{- $location := .place -}}
   {{- with $post }}{{ $location = $location | default .Params.location }}{{ end -}}
-  {{- $result = $result | append (dict "type" "Photo" "title" .alt "location" $location "tags" .tags "country" .country "groups" .collections "series" .series "image" (.thumb | default .src) "permalink" (printf "%s#photo-%s" site.Home.RelPermalink (md5 .src))) -}}
+  {{- $result = $result | append (dict "type" "Photo" "title" .alt "location" $location "tags" .tags "country" .country "groups" .collections "series" .series "image" (.thumb | default .src) "permalink" (printf "%s#photo-%s" site.Home.RelPermalink (md5 (replace .src "https://images.ainslie-roensdorf.com/gallery/" "/uploads/")))) -}}
  {{- end -}}
 {{- end -}}
 {{- if hugo.IsServer }}{{ range hugo.Data.testphotos }}{{ $pic := . }}
